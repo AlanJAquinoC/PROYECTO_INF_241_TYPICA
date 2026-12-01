@@ -1,676 +1,1139 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Typica Café — Sistema ADOO | UMSA 2026</title>
-  <meta name="description" content="Análisis y Diseño de un Sistema de Gestión de Comandas, Estaciones de Producción y Control de Insumos para Typica Café — UMSA Informática ADOO 2026." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typica Café · Sistema de comandas</title>
+<meta name="description" content="Proyecto de Análisis y Diseño de Sistemas (UMSA, Informática): un sistema para que los pedidos de Typica Café lleguen bien y a tiempo de la mesa a la barra y la cocina, y el inventario se descuente solo.">
+<meta name="theme-color" content="#F1E3C6">
+<link rel="icon" href="assets/images/typica_logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Courier+Prime&family=Instrument+Sans:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=8">
+<script>(function(d){d.className='js';try{var h=location.hash,r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&(!h||h==='#inicio')&&sessionStorage.getItem('typica-intro')!=='1')d.className+=' show-intro';}catch(e){}})(document.documentElement);</script>
+<!-- Orden importante: GSAP y plugins, luego nuestros scripts, y Alpine al final. Todos con defer. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+<script defer src="assets/js/diagram-canvas.js?v=8"></script>
+<script defer src="assets/js/main.js?v=8"></script>
+<script defer src="assets/js/flow.js?v=8"></script>
+<script defer src="assets/js/fx.js?v=8"></script>
+<script type="module" src="assets/js/tooltips.js?v=8"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
-<body>
+<body data-view="inicio" x-data :data-view="$store.nav.view">
 
-  <!-- ===== TOPBAR ===== -->
-  <header class="topbar">
-    <a href="#inicio" class="topbar__brand">
-      <img src="assets/images/typica_logo.jpg" alt="Typica Café" />
-      <span>Typica Café &mdash; ADOO</span>
+<!-- Íconos (sprite). Se usan con <use href="#i-nombre"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11l7-4M8.5 13l7 4"/></symbol>
+    <symbol id="i-objects" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/><path d="M7 10v4h6M17 14v-2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 2.800 5.500 3.100 5.500 3.100a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.800 5.600 5.500 6a2.800 2.800 0 0 0-.8 2.200V21"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<!-- Intro (se muestra una vez por sesión) -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__in">
+    <svg class="intro__mark" viewBox="0 0 200 230" fill="none">
+      <path class="im draw" d="M100 150 C99 120 94 102 103 78 C110 58 100 40 101 18"/>
+      <path class="im im--leaf draw" d="M101 120 C86 110 70 112 62 122 C74 130 90 130 101 120Z"/>
+      <path class="im im--leaf draw" d="M99 100 C114 88 130 90 139 100 C127 109 111 110 99 100Z"/>
+      <path class="im im--leaf draw" d="M103 72 C88 62 74 64 66 74 C78 82 92 82 103 72Z"/>
+      <path class="im im--leaf draw" d="M104 50 C116 38 130 40 138 48 C128 58 114 58 104 50Z"/>
+      <path class="im im--leaf draw" d="M101 28 C94 16 98 6 101 2 C106 8 108 18 101 28Z"/>
+      <circle class="im-cherry" cx="112" cy="112" r="4"/><circle class="im-cherry" cx="88" cy="88" r="4"/><circle class="im-cherry" cx="116" cy="64" r="3.5"/>
+      <path class="im draw" d="M52 150 H148 V166 A48 48 0 0 1 52 166 Z"/>
+      <path class="im draw" d="M148 160 A16 16 0 0 1 148 192"/>
+      <path class="im draw" d="M34 222 H166"/>
+    </svg>
+    <p class="intro__word" aria-hidden="true"><span>T</span><span>Y</span><span>P</span><span>I</span><span>C</span><span>A</span></p>
+    <p class="intro__sub">Café de altura · La Paz</p>
+  </div>
+  <p class="intro__count"><span id="intro-n">0</span>%</p>
+  <button class="intro__skip" type="button">Saltar intro</button>
+</div>
+
+<!-- Luz ambiental y cursor (grano de café) -->
+<div class="glow" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><svg class="cursor__bean" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="10"/><path d="M12 2.6c-2.4 3.2-1.4 6.2 0 9.4s2.4 6.2 0 9.4"/></svg><span class="cursor__label"></span></div>
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header class="topbar" x-data="{ open: false, acc: null }" @hashchange.window="open = false; acc = null" @keydown.escape.window="open = false; acc = null">
+  <div class="topbar__in">
+    <a class="brand" href="#inicio">
+      <img src="assets/images/typica_logo.webp" alt="" width="40" height="40">
+      <span class="brand__text"><strong>Typica</strong><small>Café · La Paz</small></span>
     </a>
 
-    <nav aria-label="Navegación principal">
-      <ul class="topbar__nav">
-        <li><a href="#introduccion">Intro</a></li>
-        <li><a href="#problema">Problema</a></li>
-        <li><a href="#objetivos">Objetivos</a></li>
-        <li><a href="#diagramas">DFD</a></li>
-        <li><a href="#uml">UML</a></li>
-        <li><a href="#planificacion">Gantt</a></li>
-        <li><a href="#equipo">Equipo</a></li>
+    <nav id="mainnav" class="mainnav" :class="{ 'is-open': open }" aria-label="Principal">
+      <ul class="mainnav__list">
+        <li>
+          <a class="navlink" href="#inicio" :aria-current="$store.nav.view === 'inicio' ? 'page' : null">Inicio</a>
+        </li>
+
+        <li class="has-menu" :class="{ 'is-open': acc === 'mt' }">
+          <div class="navrow">
+            <a class="navlink" href="#marco-teorico" :aria-current="$store.nav.view === 'marco-teorico' ? 'page' : null">Marco teórico</a>
+            <button class="subtoggle" type="button" :aria-expanded="acc === 'mt' ? 'true' : 'false'" aria-controls="menu-mt" @click="acc = acc === 'mt' ? null : 'mt'">
+              <span class="sr-only">Mostrar los apartados de Marco teórico</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="menu-panel" id="menu-mt">
+            <p class="menu-panel__intro">Aquí está lo básico del proyecto: qué es Typica Café, qué problema tiene y qué queremos lograr.</p>
+            <ul class="menu-list menu-list--cols">
+              <li><a href="#marco-teorico/introduccion">Introducción</a></li>
+              <li><a href="#marco-teorico/antecedentes">Antecedentes</a></li>
+              <li><a href="#marco-teorico/problema">Planteamiento del problema</a></li>
+              <li><a href="#marco-teorico/arbol">Árbol de problemas</a></li>
+              <li><a href="#marco-teorico/formulacion">Formulación del problema</a></li>
+              <li><a href="#marco-teorico/objetivos">Objetivo general y específicos</a></li>
+              <li><a href="#marco-teorico/alcance">Alcance y justificación</a></li>
+              <li><a href="#marco-teorico/metodologia">Método, medios e instrumentos</a></li>
+              <li><a href="#marco-teorico/planificacion">Planificación de actividades</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="has-menu" :class="{ 'is-open': acc === 'ae' }">
+          <div class="navrow">
+            <a class="navlink" href="#analisis-estructurado" :aria-current="$store.nav.view === 'analisis-estructurado' ? 'page' : null">Análisis estructurado</a>
+            <button class="subtoggle" type="button" :aria-expanded="acc === 'ae' ? 'true' : 'false'" aria-controls="menu-ae" @click="acc = acc === 'ae' ? null : 'ae'">
+              <span class="sr-only">Mostrar las opciones de Análisis estructurado</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="menu-panel menu-panel--wide" id="menu-ae">
+            <p class="menu-panel__intro">El paradigma del análisis estructurado utiliza el <strong>modelo ambiental</strong> y el <strong>modelo de comportamiento</strong>.</p>
+            <div class="menu-cols">
+              <div>
+                <p class="menu-h">Modelo ambiental</p>
+                <ul class="menu-list">
+                  <li><a href="#analisis-estructurado/proposito">Declaración de propósitos</a></li>
+                  <li><a href="#analisis-estructurado/contexto">Diagrama de contexto</a></li>
+                  <li><a href="#analisis-estructurado/acontecimientos">Lista de acontecimientos</a></li>
+                </ul>
+              </div>
+              <div>
+                <p class="menu-h">Modelo de comportamiento</p>
+                <ul class="menu-list">
+                  <li><a href="#analisis-estructurado/dfd">Diagramas de flujo de datos por niveles</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="has-menu" :class="{ 'is-open': acc === 'oo' }">
+          <div class="navrow">
+            <a class="navlink" href="#orientado-objetos" :aria-current="$store.nav.view === 'orientado-objetos' ? 'page' : null">Orientado a objetos</a>
+            <button class="subtoggle" type="button" :aria-expanded="acc === 'oo' ? 'true' : 'false'" aria-controls="menu-oo" @click="acc = acc === 'oo' ? null : 'oo'">
+              <span class="sr-only">Mostrar los diagramas de Orientado a objetos</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
+          <div class="menu-panel" id="menu-oo">
+            <p class="menu-panel__intro">El paradigma orientado a objetos se basa en UML (Lenguaje Unificado de Modelado) y en este proyecto considera estos diagramas:</p>
+            <ul class="menu-list">
+              <li><a href="#orientado-objetos/casos-de-uso">Diagrama de casos de uso</a></li>
+              <li><a href="#orientado-objetos/clases">Diagrama de clases</a></li>
+              <li><a href="#orientado-objetos/secuencia">Diagrama de secuencia</a></li>
+              <li><a href="#orientado-objetos/comunicacion">Diagrama de comunicación</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li><a class="navlink" href="#cronograma" :aria-current="$store.nav.view === 'cronograma' ? 'page' : null">Cronograma</a></li>
+        <li><a class="navlink" href="#video" :aria-current="$store.nav.view === 'video' ? 'page' : null">Video</a></li>
+        <li><a class="navlink" href="#contactos" :aria-current="$store.nav.view === 'contactos' ? 'page' : null">Contactos</a></li>
       </ul>
     </nav>
 
-    <a href="assets/Proyecto_ADOO_Typica_Cafe_Parte_1_v2.pdf" download class="btn-download">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+    <button class="burger" type="button" :aria-expanded="open ? 'true' : 'false'" aria-controls="mainnav" @click="open = !open">
+      <span class="sr-only" x-text="open ? 'Cerrar menú' : 'Abrir menú'">Abrir menú</span>
+      <svg class="ico" aria-hidden="true" x-show="!open"><use href="#i-menu"/></svg>
+      <svg class="ico" aria-hidden="true" x-show="open" x-cloak><use href="#i-close"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Ruta de navegación (solo en vistas profundas) -->
+<nav class="crumbs" aria-label="Ruta de navegación" x-show="$store.nav.crumbs.length > 1" x-cloak>
+  <ol class="wrap">
+    <template x-for="(c, i) in $store.nav.crumbs" :key="i">
+      <li>
+        <template x-if="c.href && !c.last"><a :href="c.href" x-text="c.label"></a></template>
+        <template x-if="!c.href && !c.last"><span x-text="c.label"></span></template>
+        <template x-if="c.last"><span aria-current="page" x-text="c.label"></span></template>
+      </li>
+    </template>
+  </ol>
+</nav>
+
+<noscript><p class="noscript">Esta página usa JavaScript para cambiar entre secciones. Si lo tienes desactivado, puedes descargar el informe completo en PDF desde el pie de página.</p></noscript>
+
+<main id="contenido" tabindex="-1">
+
+<!-- =====================================================================
+     VISTA: INICIO
+     ===================================================================== -->
+<section class="view" id="view-inicio" data-view-id="inicio" x-show="$store.nav.view === 'inicio'" x-cloak>
+
+  <!-- ACTO 0 · Amanecer en los Yungas -->
+  <div class="hero3" data-tone="dawn">
+    <div class="land" aria-hidden="true">
+      <svg class="ly ly--sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFE2D2"/><stop offset=".5" stop-color="#EFE2C6"/><stop offset="1" stop-color="#F5D9AC"/></linearGradient>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#FBE3B2"/><stop offset=".45" stop-color="#F5C985" stop-opacity=".8"/><stop offset="1" stop-color="#F5C985" stop-opacity="0"/></radialGradient>
+          <pattern id="rows" width="26" height="14" patternUnits="userSpaceOnUse"><ellipse cx="13" cy="9" rx="10" ry="5" fill="#3E5A40"/><ellipse cx="10" cy="7" rx="4" ry="2" fill="#5D7A55"/></pattern>
+          <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 4.5H9" stroke="#6F8466" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="1600" height="900" fill="url(#sky)"/>
+        <circle cx="1040" cy="380" r="270" fill="url(#sunG)"/><circle cx="1040" cy="380" r="92" fill="#F8DBA3"/>
+        <path class="birds" d="M420 210q10-9 20 0q10-9 20 0M510 170q7-6 14 0q7-6 14 0M1230 240q8-7 16 0q8-7 16 0"/>
       </svg>
-      Descargar Informe
-    </a>
-  </header>
-
-
-  <!-- ===== HERO ===== -->
-  <section id="inicio" class="hero">
-    <div class="hero__visual">
-      <div class="hero__visual-grid">
-        <img src="assets/images/tyipica_1.jpeg" alt="Interior Typica Café" class="hero__img" loading="eager" />
-        <img src="assets/images/typica_3.jpg" alt="Café de especialidad" class="hero__img" loading="eager" />
-      </div>
-      <div class="hero__img-overlay"></div>
+      <svg class="ly ly--far" data-speed="6" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <path fill="#BCC1AF" d="M0 560 L140 500 L230 515 L330 455 L420 470 L540 380 L600 405 L680 330 L740 368 L800 300 L870 360 L930 340 L1010 410 L1100 395 L1200 450 L1330 430 L1460 480 L1600 470 V900 H0Z"/>
+        <path fill="#F8F4EA" d="M640 352 L680 330 L712 352 L740 368 L770 330 L800 300 L828 334 L870 360 L846 362 L822 344 L800 352 L778 340 L756 376 L728 364 L704 370 L682 352 L660 366Z"/>
+      </svg>
+      <div class="mist mist--a"></div>
+      <svg class="ly ly--mid" data-speed="12" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <path fill="#8FA286" d="M0 600 C180 540 330 560 470 590 C640 625 760 545 930 548 C1100 552 1240 610 1400 590 C1490 580 1560 560 1600 556 V900 H0Z"/>
+        <path fill="url(#hatch)" opacity=".5" d="M0 600 C180 540 330 560 470 590 C640 625 760 545 930 548 C1100 552 1240 610 1400 590 C1490 580 1560 560 1600 556 V900 H0Z"/>
+      </svg>
+      <div class="mist mist--b"></div>
+      <svg class="ly ly--near" data-speed="20" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <path fill="#4F6B4C" d="M0 690 C220 640 420 650 620 690 C820 730 1010 650 1220 655 C1400 660 1500 700 1600 690 V900 H0Z"/>
+        <path fill="url(#rows)" d="M0 712 C220 662 420 672 620 712 C820 752 1010 672 1220 677 C1400 682 1500 722 1600 712 V900 H0Z"/>
+      </svg>
+      <svg class="ly ly--front" data-speed="30" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+        <path fill="#F2E9DA" d="M0 812 C260 772 520 782 800 812 C1080 842 1340 782 1600 800 V900 H0Z"/>
+      </svg>
     </div>
 
-    <div class="hero__content">
-      <p class="hero__eyebrow">UMSA · Informática · ADOO 2026</p>
+    <div class="wrap hero3__grid">
+      <div class="hero3__copy">
+        <p class="stamp-line" data-hero>Typica Café <i></i> La Paz, Bolivia</p>
+        <h1 class="hero3__title" tabindex="-1" data-focus><span class="ln"><span>Que cada pedido</span></span><span class="ln"><span>llegue <em>bien</em></span></span><span class="ln"><span>y <em>a tiempo.</em></span></span></h1>
+        <p class="hero3__lead" data-hero>Diseñamos un sistema para que los pedidos viajen solos de la mesa a la barra y la cocina, y el inventario se descuente sin papeles.</p>
+        <div class="hero__actions" data-hero>
+          <a class="btn btn--primary" href="#analisis-estructurado/simulador" data-cursor="Probar">Ver cómo funciona <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--ghost" href="assets/Proyecto_ADOO_Typica_Cafe_Parte_1_v2.pdf" download><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Informe en PDF</a>
+        </div>
+      </div>
 
-      <h1 class="hero__title">
-        Sistema de Gestión para<br/>
-        <em>Typica Café</em>
-      </h1>
-
-      <p class="hero__subtitle">
-        Análisis y diseño de un sistema integral de <strong>gestión de comandas</strong>,
-        estaciones de producción y control de insumos para la operativa de Typica Café
-        en la ciudad de La Paz.
-      </p>
-
-      <div class="hero__meta">
-        <div class="hero__meta-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <span><strong>Materia:</strong> Análisis y Diseño de Sistemas (ADOO)</span>
-        </div>
-        <div class="hero__meta-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span><strong>Facultad:</strong> Ciencias Puras y Naturales — Carrera de Informática</span>
-        </div>
-        <div class="hero__meta-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span><strong>Gestión:</strong> 2026 · La Paz, Bolivia</span>
-        </div>
-        <div class="hero__meta-item hero__meta-item--team">
-          <strong>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Integrantes del Equipo:
-          </strong>
-          <div class="hero__team-chips">
-            <span class="hero__team-chip">Apaza Pacheco Bryan Orlando</span>
-            <span class="hero__team-chip">Aquino Condori Alan Josué</span>
-            <span class="hero__team-chip">Calcina Zanca Carlos Daniel</span>
-            <span class="hero__team-chip">Cordero Mollostaca Fabiola Shirley</span>
-            <span class="hero__team-chip">Ivan Cuentas Mamani</span>
-          </div>
-        </div>
+      <!-- La taza de la marca: la planta se inclina hacia el cursor -->
+      <div class="mascot" aria-hidden="true">
+        <svg class="stamp" viewBox="0 0 200 200"><defs><path id="circ" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text><textPath href="#circ">Café de altura · Tostaduría · La Paz · Gestión 2026 ·</textPath></text><g transform="translate(100 100) rotate(25)"><ellipse rx="13" ry="18"/><path d="M0-17c-5 6-3 12 0 17s5 11 0 17"/></g></svg>
+        <svg class="plant3" viewBox="0 0 400 560">
+          <defs>
+            <g id="lf"><path d="M0 0C24-34 86-38 128-8C88 24 28 22 0 0Z"/><path class="rib" d="M6 -1C44-10 84-12 120-8"/></g>
+            <g id="cherries"><circle r="9" cx="0" cy="0"/><circle r="8" cx="13" cy="5"/><circle r="7.5" cx="4" cy="15"/></g>
+          </defs>
+          <path class="stem" d="M200 410C194 350 214 304 200 250C188 200 208 160 200 110C196 84 202 64 200 46"/>
+          <g class="tier" data-o="200 372"><use class="leaf" href="#lf" transform="translate(200 372) rotate(-18)"/><use class="leaf" href="#lf" transform="translate(200 372) scale(-1 1) rotate(-14)"/><use class="ch" href="#cherries" transform="translate(212 384)"/></g>
+          <g class="tier" data-o="204 300"><use class="leaf" href="#lf" transform="translate(204 300) rotate(-26) scale(.9)"/><use class="leaf" href="#lf" transform="translate(204 300) scale(-.9 .9) rotate(-20)"/><use class="ch" href="#cherries" transform="translate(186 312)"/></g>
+          <g class="tier" data-o="198 232"><use class="leaf" href="#lf" transform="translate(198 232) rotate(-30) scale(.78)"/><use class="leaf" href="#lf" transform="translate(198 232) scale(-.78 .78) rotate(-26)"/><use class="ch" href="#cherries" transform="translate(208 244) scale(.85)"/></g>
+          <g class="tier" data-o="202 164"><use class="leaf" href="#lf" transform="translate(202 164) rotate(-36) scale(.62)"/><use class="leaf" href="#lf" transform="translate(202 164) scale(-.62 .62) rotate(-32)"/></g>
+          <g class="tier" data-o="200 100"><use class="leaf" href="#lf" transform="translate(200 100) rotate(-48) scale(.46)"/><use class="leaf" href="#lf" transform="translate(200 100) scale(-.46 .46) rotate(-44)"/><path class="bud" d="M200 48C192 34 196 20 200 12C205 20 208 34 200 48Z"/></g>
+          <path class="cup" d="M104 404H296V436C296 494 254 526 200 526C146 526 104 494 104 436Z"/>
+          <path class="cup-h" d="M294 420C336 418 340 478 290 482"/>
+          <path class="saucer" d="M62 538H338"/>
+          <text class="cup-word" x="200" y="462" text-anchor="middle">TYPICA</text>
+        </svg>
       </div>
     </div>
 
-    <div class="hero__scroll-hint" aria-hidden="true">
-      <span>Explorar</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-    </div>
-  </section>
-
-
-  <!-- ===== INSTITUCIONES ===== -->
-  <div class="section section--cream-dark" style="padding:2rem 0;">
-    <div class="container">
-      <div class="institutions">
-        <div class="institution">
-          <img src="assets/images/logo_umsa.svg" alt="UMSA" />
-          <span class="institution__name">Universidad Mayor<br/>de San Andrés</span>
-        </div>
-        <div class="institution__divider"></div>
-        <div class="institution">
-          <img src="assets/images/logo_informatica.png" alt="Carrera de Informática" />
-          <span class="institution__name">Carrera de<br/>Informática</span>
-        </div>
-        <div class="institution__divider"></div>
-        <div class="institution">
-          <img src="assets/images/typica_logo.jpg" alt="Typica Café" style="border-radius:8px;" />
-          <span class="institution__name">Typica Café<br/>La Paz</span>
-        </div>
-      </div>
-    </div>
+    <button class="scrollcue" type="button" aria-label="Bajar a la siguiente sección"><span class="scrollcue__t">Desliza</span><span class="scrollcue__l"></span></button>
   </div>
 
+  <!-- ACTO 1 · El problema -->
+  <section class="act act--problem" aria-labelledby="k-problema">
+    <div class="beans" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <p class="kicker" id="k-problema"><b>01</b> El problema</p>
+      <p class="statement__text" data-words>Hoy un pedido pasa de mano en mano, en papel. A veces se pierde, a veces llega tarde, y al cierre del día nadie sabe cuánto café queda.</p>
+      <div class="rail">
+        <span class="rail__wire" aria-hidden="true"></span>
+        <article class="ticket" style="--r:-4deg">
+          <p class="ticket__no">Comanda N.º 0417 · Mesa 6</p>
+          <h3 class="ticket__t">Se pierde en el camino</h3>
+          <p class="ticket__d">Las comandas se extravían o llegan tarde a la barra y la cocina, y nadie sabe en qué orden llegaron.</p>
+          <p class="ticket__stamp">Extraviada</p>
+        </article>
+        <article class="ticket" style="--r:2.5deg">
+          <p class="ticket__no">Comanda N.º 0418 · Mesa 2</p>
+          <h3 class="ticket__t">Nadie la reparte</h3>
+          <p class="ticket__d">Bebidas y comida viajan en el mismo papel: nada las manda solas a la barra o a la cocina.</p>
+          <p class="ticket__stamp">En espera</p>
+        </article>
+        <article class="ticket" style="--r:-1.5deg">
+          <p class="ticket__no">Almacén · Cierre del día</p>
+          <h3 class="ticket__t">El almacén no se entera</h3>
+          <p class="ticket__d">Lo despachado no se descuenta del inventario: el café, la leche y la repostería no cuadran.</p>
+          <p class="ticket__stamp">Sin stock</p>
+        </article>
+      </div>
+      <p class="rail__hint" aria-hidden="true">Pasa el cursor sobre las comandas</p>
+    </div>
+  </section>
 
-  <!-- ===== INTRODUCCIÓN ===== -->
-  <section id="introduccion" class="section">
-    <div class="container">
-      <div class="intro-grid">
-        <div class="intro-text">
-          <div class="section__header">
-            <p class="section__label">01 · Introducción</p>
-            <h2 class="section__title">Una cafetería de especialidad que necesita evolucionar digitalmente</h2>
-          </div>
-          <p class="reveal">
-            El presente proyecto se enfoca en el análisis y diseño de un sistema informático
-            especializado para <strong>Typica Café</strong>, una reconocida cadena de cafeterías
-            de especialidad y tostaduría en la ciudad de La Paz. Typica Café se distingue por
-            revalorizar casonas patrimoniales y brindar una experiencia gastronómica centrada
-            en el café de altura boliviano y la repostería artesanal.
-          </p>
-          <p class="reveal reveal-delay-1">
-            Dada la alta demanda y la complejidad operativa del servicio en salón y barra,
-            resulta indispensable contar con un sistema integral de gestión de comandas,
-            derivación automatizada a estaciones de producción (barra de especialidad y cocina)
-            y control en tiempo real de insumos perecederos.
-          </p>
-          <p class="reveal reveal-delay-2">
-            Este estudio aborda el desarrollo de la solución bajo el paradigma del
-            <strong>Análisis Estructurado</strong> y el <strong>Análisis y Diseño Orientado
-            a Objetos (UML)</strong>, asegurando una propuesta técnica rigurosa y escalable.
-          </p>
+  <!-- ACTO 2 · La propuesta (fijada, en horizontal) -->
+  <section class="journey" aria-labelledby="journey-h" data-dark>
+    <div class="journey__pin">
+      <div class="wrap journey__head">
+        <p class="kicker"><b>02</b> La propuesta</p>
+        <h2 class="h-xl" id="journey-h">Un pedido, cuatro paradas, <em>cero papeles</em>.</h2>
+      </div>
+      <div class="journey__viewport">
+        <svg class="journey__line" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 H1000"/></svg>
+        <div class="journey__track">
+          <article class="journey__step">
+            <svg class="journey__ico" viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="62" width="84" height="8" rx="2"/><path d="M30 70v38M90 70v38"/><path d="M46 48h28v6a14 14 0 0 1-28 0z"/><path d="M74 50a6 6 0 0 1 0 10"/><path d="M54 40c-3-4 3-7 0-11M64 40c-3-4 3-7 0-11"/></svg>
+            <p class="journey__n">01</p>
+            <h3 class="journey__t">La mesa</h3>
+            <p class="journey__d">El mesero anota el pedido en el sistema, no en papel. Queda guardado al instante.</p>
+            <p class="journey__tag">D1 · Comandas</p>
+          </article>
+          <article class="journey__step">
+            <svg class="journey__ico" viewBox="0 0 120 120" aria-hidden="true"><circle cx="24" cy="60" r="8"/><path d="M32 60h22c10 0 14-26 30-26h12M54 60c10 0 14 26 30 26h12"/><path d="m90 28 8 6-8 6M90 80l8 6-8 6"/></svg>
+            <p class="journey__n">02</p>
+            <h3 class="journey__t">Se reparte solo</h3>
+            <p class="journey__d">Las bebidas van a la barra y la comida a la cocina. Nadie tiene que llevar tickets.</p>
+            <p class="journey__tag">D2 · Productos y recetas</p>
+          </article>
+          <article class="journey__step">
+            <svg class="journey__ico" viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="30" width="76" height="52" rx="4"/><path d="M34 46h30M34 58h22M34 70h26"/><circle cx="82" cy="58" r="8"/><path d="m78 58 3 3 6-6"/><path d="M50 92h20M60 82v10"/></svg>
+            <p class="journey__n">03</p>
+            <h3 class="journey__t">Barra y cocina</h3>
+            <p class="journey__d">Cada estación ve su cola en pantalla, marca lo que está listo y el mesero recibe el aviso.</p>
+            <p class="journey__tag">Estado del pedido</p>
+          </article>
+          <article class="journey__step">
+            <svg class="journey__ico" viewBox="0 0 120 120" aria-hidden="true"><path d="M34 40h52l-4 60H38z"/><path d="M30 40h60"/><path d="M42 30h36v10H42z"/><path d="M40 78h40"/><path d="M48 64h24"/></svg>
+            <p class="journey__n">04</p>
+            <h3 class="journey__t">El almacén</h3>
+            <p class="journey__d">Al despachar, los insumos se descuentan solos y el sistema avisa cuando algo se acaba.</p>
+            <p class="journey__tag">D3 · Inventario de insumos</p>
+          </article>
         </div>
-
-        <div class="intro-photo reveal">
-          <img src="assets/images/typica_4.jpeg" alt="Typica Café — ambiente" loading="lazy" />
-        </div>
+      </div>
+      <div class="wrap journey__foot">
+        <a class="linkline" href="#analisis-estructurado/simulador" data-cursor="Probar">Seguir un pedido en el simulador <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
   </section>
 
-
-  <!-- ===== ANTECEDENTES ===== -->
-  <section class="section section--cream-dark">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">02 · Antecedentes</p>
-        <h2 class="section__title">Contexto operativo de Typica Café</h2>
-        <p class="section__desc">
-          Typica Café cuenta con una sólida presencia en La Paz a través de sus sucursales
-          en Sopocachi, el Centro Histórico, San Jorge y la Zona Sur.
-        </p>
-      </div>
-
-      <div class="scope-grid">
-        <div class="scope-card reveal">
-          <span class="scope-card__tag">Operativa</span>
-          <h3>Flujo de Órdenes</h3>
-          <p>La atención a los comensales involucra un flujo constante de órdenes que deben ser
-          tomadas en mesa, clasificadas y transmitidas a las diferentes áreas de elaboración
-          de forma inmediata.</p>
-        </div>
-        <div class="scope-card reveal reveal-delay-1">
-          <span class="scope-card__tag">Brecha Actual</span>
-          <h3>Cuello de Botella</h3>
-          <p>La sincronización entre personal de salón (meseros), baristas, cocineros y
-          encargado de almacén presenta cuellos de botella por la falta de un flujo
-          digitalizado de comandas.</p>
-        </div>
-        <div class="scope-card reveal reveal-delay-2">
-          <span class="scope-card__tag">Impacto</span>
-          <h3>Descontrol de Insumos</h3>
-          <p>La transmisión manual de pedidos genera extravíos de tickets, demoras en las
-          estaciones de preparación y descuadres en el inventario de insumos clave —
-          granos de café, leches y repostería.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- ===== PLANTEAMIENTO DEL PROBLEMA ===== -->
-  <section id="problema" class="section section--dark">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">03 · Planteamiento</p>
-        <h2 class="section__title">El problema central</h2>
-        <p class="section__desc">
-          Se identifican tres falencias principales en la operativa diaria de Typica Café
-          que afectan la eficiencia del servicio.
-        </p>
-      </div>
-
-      <div class="problems-grid">
-        <div class="problem-card reveal">
-          <span class="problem-card__num">01</span>
-          <div class="problem-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          </div>
-          <h3>Desincronización en la Gestión de Comandas</h3>
-          <p>Extravío o retraso en el envío de comandas desde las mesas hacia las áreas de
-          preparación, causando confusión en el orden de llegada de las órdenes.</p>
-        </div>
-
-        <div class="problem-card reveal reveal-delay-1">
-          <span class="problem-card__num">02</span>
-          <div class="problem-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-          </div>
-          <h3>Falta de Derivación Automatizada</h3>
-          <p>Inexistencia de un canal digital estructurado que enrute automáticamente los
-          ítems de bebidas a la barra de baristas y los de comida/repostería a la cocina.</p>
-        </div>
-
-        <div class="problem-card reveal reveal-delay-2">
-          <span class="problem-card__num">03</span>
-          <div class="problem-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </div>
-          <h3>Descontrol en el Consumo de Insumos</h3>
-          <p>Ausencia de una deducción automatizada de materia prima en almacén según las
-          preparaciones despachadas, imposibilitando el seguimiento del stock en tiempo real.</p>
-        </div>
-      </div>
-
-      <!-- Árbol de problemas -->
-      <div style="margin-top:4rem;">
-        <div class="section__header reveal">
-          <p class="section__label">Árbol de Problemas</p>
-          <h2 class="section__title" style="font-size:1.5rem;">Estructura causal del problema central</h2>
-        </div>
-
-        <div class="tree-container reveal">
-          <!-- Efectos -->
-          <div class="tree-row">
-            <div class="tree-node tree-node--effect">Demoras en entrega de pedidos y descontento en comensales</div>
-            <div class="tree-node tree-node--effect">Tiempos muertos y cuellos de botella en barra y cocina</div>
-            <div class="tree-node tree-node--effect">Mermas no contabilizadas y desfases de stock</div>
-          </div>
-
-          <div class="tree-connector">
-            <div class="tree-connector-line"></div>
-            <div class="tree-connector-line"></div>
-            <div class="tree-connector-line"></div>
-          </div>
-
-          <!-- Problema central -->
-          <div class="tree-row">
-            <div class="tree-node tree-node--center">
-              Ineficiencia en el flujo de gestión de comandas, coordinación con estaciones de producción y control de insumos en Typica Café (La Paz)
-            </div>
-          </div>
-
-          <div class="tree-connector" style="justify-content:center;">
-            <div class="tree-connector-line"></div>
-          </div>
-
-          <!-- Causas -->
-          <div class="tree-row">
-            <div class="tree-node tree-node--cause">Comunicación manual entre meseros y cocina/barra</div>
-            <div class="tree-node tree-node--cause">Sin sistema de enrutamiento de pedidos por tipo</div>
-            <div class="tree-node tree-node--cause">Registro de insumos manual e irregular</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Formulación -->
-      <div style="margin-top:3.5rem; padding:2.5rem; background:rgba(184,146,42,0.1); border:1px solid rgba(184,146,42,0.3); border-radius:16px;" class="reveal">
-        <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-light);margin-bottom:0.75rem;">Formulación del Problema</p>
-        <p style="font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--cream);line-height:1.7;font-style:italic;">
-          "¿De qué manera el análisis y diseño estructurado y orientado a objetos de un
-          Sistema de Gestión de Comandas, Estaciones de Producción y Control de Insumos
-          puede optimizar el flujo de trabajo operativo, la coordinación entre áreas y el
-          seguimiento de stock en Typica Café en la ciudad de La Paz?"
-        </p>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- ===== OBJETIVOS ===== -->
-  <section id="objetivos" class="section">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">04 · Objetivos</p>
-        <h2 class="section__title">Propósito del estudio</h2>
-      </div>
-
-      <div class="obj-main reveal">
-        <h3>Objetivo General</h3>
-        <p>
-          Analizar y diseñar un sistema informático de Gestión de Comandas, Estaciones de
-          Producción y Control de Insumos para optimizar el ciclo de atención, la
-          preparación de pedidos y el control de stock en Typica Café (La Paz), aplicando
-          formalmente los paradigmas del <strong>Análisis Estructurado</strong> y el
-          <strong>Análisis y Diseño Orientado a Objetos (UML)</strong>.
-        </p>
-      </div>
-
-      <ul class="obj-list">
-        <li class="reveal">
-          <span class="obj-num">1</span>
-          <div class="obj-text">
-            <strong>Levantamiento de Requerimientos</strong>
-            <span>Levantar y priorizar los requerimientos funcionales para la toma de
-            comandas, derivación a pantallas de producción (barra/cocina) y administración
-            de insumos.</span>
-          </div>
-        </li>
-        <li class="reveal reveal-delay-1">
-          <span class="obj-num">2</span>
-          <div class="obj-text">
-            <strong>Modelado Estructurado</strong>
-            <span>Desarrollar la arquitectura lógica estructurada mediante Diagramas de
-            Flujo de Datos (DFD) y el Diccionario de Datos para el flujo de comandas e
-            insumos.</span>
-          </div>
-        </li>
-        <li class="reveal reveal-delay-2">
-          <span class="obj-num">3</span>
-          <div class="obj-text">
-            <strong>Modelado Orientado a Objetos</strong>
-            <span>Diseñar la solución mediante diagramas UML (Casos de Uso, Clases,
-            Secuencia y Actividades) representando la interacción entre mesa, cocina,
-            barra y almacén.</span>
-          </div>
-        </li>
-        <li class="reveal reveal-delay-3">
-          <span class="obj-num">4</span>
-          <div class="obj-text">
-            <strong>Diseño de Arquitectura e Interfaz</strong>
-            <span>Modelar el esquema de base de datos relacional y los prototipos de
-            interfaz para el registro de comandas y monitores de las estaciones de
-            producción.</span>
-          </div>
-        </li>
+  <!-- ACTO 3 · La casa: cifras y el recorrido de un pedido por la casona -->
+  <section class="act act--typica" aria-labelledby="h-typica">
+    <div class="beans" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <p class="kicker"><b>03</b> La casa</p>
+      <h2 class="h-xl" id="h-typica">Café de altura boliviano, servido en <em>casonas</em> con historia.</h2>
+      <ul class="facts">
+        <li class="fact" tabindex="0"><span class="fact__k">N.º 01</span><span class="fact__n" data-count="4">4</span><span class="fact__l">sucursales en La Paz</span><span class="fact__hint">Sopocachi · Centro Histórico · San Jorge · Zona Sur</span></li>
+        <li class="fact" tabindex="0"><span class="fact__k">N.º 02</span><span class="fact__n" data-count="3">3</span><span class="fact__l">módulos del sistema</span><span class="fact__hint">Comandas · Estaciones de producción · Insumos</span></li>
+        <li class="fact" tabindex="0"><span class="fact__k">N.º 03</span><span class="fact__n" data-count="10">10</span><span class="fact__l">diagramas para explicarlo</span><span class="fact__hint">6 de flujo de datos y 4 de UML</span></li>
+        <li class="fact" tabindex="0"><span class="fact__k">N.º 04</span><span class="fact__n">0</span><span class="fact__l">tickets de papel</span><span class="fact__hint">Esa es la meta del sistema</span></li>
       </ul>
-    </div>
-  </section>
 
-
-  <!-- ===== ALCANCE Y JUSTIFICACIÓN ===== -->
-  <section class="section section--cream-dark">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">05 · Alcance y Justificación</p>
-        <h2 class="section__title">Delimitación del proyecto</h2>
-      </div>
-
-      <div class="scope-grid">
-        <div class="scope-card reveal">
-          <span class="scope-card__tag">Geográfica</span>
-          <h3>Sede de Aplicación</h3>
-          <p>Aplica exclusivamente a la gestión operativa de <strong>Typica Café</strong>
-          en la ciudad de <strong>La Paz, Bolivia</strong> — Gestión 2026.</p>
-        </div>
-
-        <div class="scope-card reveal reveal-delay-1">
-          <span class="scope-card__tag">Funcional</span>
-          <h3>Módulos del Sistema</h3>
-          <p>
-            <strong>Módulo de Gestión de Comandas</strong> (toma y despacho) ·
-            <strong>Módulo de Estaciones de Producción</strong> (Barra y Cocina) ·
-            <strong>Módulo de Control de Insumos e Inventarios</strong>.
-          </p>
-        </div>
-
-        <div class="scope-card reveal reveal-delay-2">
-          <span class="scope-card__tag">Justificación</span>
-          <h3>Necesidad Técnica</h3>
-          <p>La automatización del envío de comandas agiliza los tiempos de preparación,
-          reduce errores en pedidos y previene desabastecimientos y mermas sin registrar.</p>
-        </div>
+      <div class="route">
+        <p class="route__intro">Un pedido cruza la casa en cuatro lugares. <span class="route__tip">Pasa el cursor por cada uno.</span></p>
+        <ol class="route__list">
+          <li class="stop" tabindex="0" data-img="assets/images/tyipica_1.webp"><span class="stop__k">Min. 00</span><span class="stop__t">El salón</span><span class="stop__dots" aria-hidden="true"></span><span class="stop__d">El mesero toma la comanda en la mesa. Aquí empieza todo.</span><img class="stop__img" src="assets/images/tyipica_1.webp" alt="Salón de una sucursal de Typica Café" width="480" height="640" loading="lazy"></li>
+          <li class="stop" tabindex="0" data-img="assets/images/typica_8.webp"><span class="stop__k">Min. 01</span><span class="stop__t">La barra</span><span class="stop__dots" aria-hidden="true"></span><span class="stop__d">Le llegan solo las bebidas, en orden y en su pantalla.</span><img class="stop__img" src="assets/images/typica_8.webp" alt="Barista preparando café filtrado" width="1100" height="733" loading="lazy"></li>
+          <li class="stop" tabindex="0" data-img="assets/images/typica_6.webp"><span class="stop__k">Min. 04</span><span class="stop__t">La máquina</span><span class="stop__dots" aria-hidden="true"></span><span class="stop__d">Cada bebida lista avisa al mesero, sin que nadie camine con un papel.</span><img class="stop__img" src="assets/images/typica_6.webp" alt="Máquina de espresso en la barra de Typica Café" width="1080" height="1080" loading="lazy"></li>
+          <li class="stop" tabindex="0" data-img="assets/images/typica_9.webp"><span class="stop__k">Cierre</span><span class="stop__t">El almacén</span><span class="stop__dots" aria-hidden="true"></span><span class="stop__d">El café en grano, la leche y la repostería ya están descontados.</span><img class="stop__img" src="assets/images/typica_9.webp" alt="Bolsas de café de Typica" width="1100" height="619" loading="lazy"></li>
+        </ol>
+        <div class="peek" aria-hidden="true"><img alt="" src="assets/images/tyipica_1.webp" width="320" height="400"></div>
       </div>
     </div>
   </section>
 
+</section>
 
-  <!-- ===== METODOLOGÍA ===== -->
-  <section class="section section--brown">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">06 · Metodología</p>
-        <h2 class="section__title">Método, medios e instrumentos</h2>
-      </div>
+<!-- =====================================================================
+     VISTA: MARCO TEÓRICO
+     ===================================================================== -->
+<section class="view" id="view-marco-teorico" data-view-id="marco-teorico" x-show="$store.nav.view === 'marco-teorico'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">I. Generalidades y marco teórico</p>
+    <h1 class="h1" tabindex="-1" data-focus>Marco teórico</h1>
+    <p class="cover">Análisis y Diseño de un Sistema de Gestión de Comandas, Estaciones de Producción y Control de Insumos para la Operativa de Typica Café en la ciudad de La Paz</p>
+    <p class="lead">Lo básico del proyecto en un solo lugar: qué es Typica Café, qué problema tiene, qué queremos lograr y cómo lo vamos a trabajar.</p>
+  </header>
 
-      <div class="method-grid">
-        <div class="method-block reveal">
-          <h3>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Método de Investigación
-          </h3>
-          <p>Investigación <strong>aplicada de carácter descriptivo e instrumental</strong>
-          apoyada en fundamentos de ingeniería de software. El desarrollo sigue el ciclo
-          de vida de análisis estructurado y orientado a objetos.</p>
+  <div class="wrap mt">
+    <nav class="mt__nav" id="mt-nav" aria-label="Tabla de contenido">
+      <p class="mt__navtitle">Tabla de contenido</p>
+      <ol>
+        <li><a href="#marco-teorico/introduccion" data-spy="introduccion" :class="{ 'is-active': $store.nav.spy === 'introduccion' }" :aria-current="$store.nav.spy === 'introduccion' ? 'location' : null">Introducción</a></li>
+        <li><a href="#marco-teorico/antecedentes" data-spy="antecedentes" :class="{ 'is-active': $store.nav.spy === 'antecedentes' }" :aria-current="$store.nav.spy === 'antecedentes' ? 'location' : null">Antecedentes</a></li>
+        <li><a href="#marco-teorico/problema" data-spy="problema" :class="{ 'is-active': $store.nav.spy === 'problema' }" :aria-current="$store.nav.spy === 'problema' ? 'location' : null">Planteamiento del problema</a></li>
+        <li><a href="#marco-teorico/arbol" data-spy="arbol" :class="{ 'is-active': $store.nav.spy === 'arbol' }" :aria-current="$store.nav.spy === 'arbol' ? 'location' : null">Árbol de problemas</a></li>
+        <li><a href="#marco-teorico/formulacion" data-spy="formulacion" :class="{ 'is-active': $store.nav.spy === 'formulacion' }" :aria-current="$store.nav.spy === 'formulacion' ? 'location' : null">Formulación del problema</a></li>
+        <li><a href="#marco-teorico/objetivos" data-spy="objetivos" :class="{ 'is-active': $store.nav.spy === 'objetivos' }" :aria-current="$store.nav.spy === 'objetivos' ? 'location' : null">Propósito del estudio (objetivos)</a></li>
+        <li><a href="#marco-teorico/alcance" data-spy="alcance" :class="{ 'is-active': $store.nav.spy === 'alcance' }" :aria-current="$store.nav.spy === 'alcance' ? 'location' : null">Justificación y alcances</a></li>
+        <li><a href="#marco-teorico/metodologia" data-spy="metodologia" :class="{ 'is-active': $store.nav.spy === 'metodologia' }" :aria-current="$store.nav.spy === 'metodologia' ? 'location' : null">Método, medios e instrumentos</a></li>
+        <li><a href="#marco-teorico/planificacion" data-spy="planificacion" :class="{ 'is-active': $store.nav.spy === 'planificacion' }" :aria-current="$store.nav.spy === 'planificacion' ? 'location' : null">Planificación de actividades</a></li>
+      </ol>
+    </nav>
+
+    <div class="mt__body">
+
+      <section class="mt__sec" id="mt-introduccion" data-mt="introduccion" aria-labelledby="h-introduccion">
+        <p class="eyebrow">1</p>
+        <h2 class="h2" id="h-introduccion" tabindex="-1" data-focus-sub="introduccion">Introducción</h2>
+        <div class="split">
+          <div class="prose">
+            <p>El proyecto trata del análisis y diseño de un sistema informático para <strong>Typica Café</strong>, una cadena de cafeterías de especialidad y tostaduría en la ciudad de La Paz. Typica Café recupera casonas patrimoniales y ofrece café de altura boliviano y repostería artesanal.</p>
+            <p>Con tanta demanda en el salón y en la barra, hace falta un sistema que gestione las <span class="term" tabindex="0" data-tip="La comanda es el registro del pedido de una mesa: qué pidió el cliente y para quién.">comandas</span>, las envíe automáticamente a las estaciones de producción (la barra de especialidad y la cocina) y controle los insumos perecederos en tiempo real.</p>
+            <p>El estudio desarrolla esa solución con dos enfoques: el <strong>análisis estructurado</strong> y el <strong>análisis y diseño orientado a objetos</strong> (que usa <span class="term" tabindex="0" data-tip="UML significa Lenguaje Unificado de Modelado: un conjunto de dibujos estándar para describir cómo está hecho un sistema de software.">UML</span>).</p>
+          </div>
+          <figure class="photo">
+            <img src="assets/images/typica_4.webp" alt="Ambiente de una sucursal de Typica Café" width="554" height="554" loading="lazy">
+          </figure>
+        </div>
+      </section>
+
+      <section class="mt__sec" id="mt-antecedentes" data-mt="antecedentes" aria-labelledby="h-antecedentes">
+        <p class="eyebrow">2</p>
+        <h2 class="h2" id="h-antecedentes" tabindex="-1" data-focus-sub="antecedentes">Antecedentes</h2>
+        <div class="prose">
+          <p><strong>Typica Café</strong> es una cadena de cafeterías de especialidad y tostaduría de La Paz. Tiene presencia en cuatro zonas de la ciudad:</p>
+        </div>
+        <ul class="chips" aria-label="Sucursales de Typica Café">
+          <li>Sopocachi</li><li>Centro Histórico</li><li>San Jorge</li><li>Zona Sur</li>
+        </ul>
+        <div class="prose">
+          <p>En cada sucursal los pedidos se toman en la mesa, se clasifican y se pasan enseguida a las áreas donde se preparan. Hoy ese traspaso es manual y trae problemas.</p>
+        </div>
+        <div class="trio">
+          <article class="note" data-reveal>
+            <h3>Muchas órdenes a la vez</h3>
+            <p>Las órdenes llegan sin pausa y deben tomarse en mesa, clasificarse y transmitirse de inmediato a cada área de elaboración.</p>
+          </article>
+          <article class="note" data-reveal>
+            <h3>Cuello de botella</h3>
+            <p>Meseros, baristas, cocineros y encargado de almacén se coordinan mal porque los pedidos no circulan en forma digital.</p>
+          </article>
+          <article class="note" data-reveal>
+            <h3>Pedidos e inventario sin control</h3>
+            <p>Con pedidos pasados a mano se extravían tickets, se demora la preparación y el inventario de insumos clave (café en grano, leches, repostería) no cuadra.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="mt__sec" id="mt-problema" data-mt="problema" aria-labelledby="h-problema">
+        <p class="eyebrow">3</p>
+        <h2 class="h2" id="h-problema" tabindex="-1" data-focus-sub="problema">Planteamiento del problema</h2>
+        <div class="prose">
+          <p>En el día a día de Typica Café en La Paz hay dificultades de comunicación entre la atención al cliente y las estaciones de preparación. Eso afecta la eficiencia. Son tres fallas concretas:</p>
+        </div>
+        <ol class="faults">
+          <li data-reveal>
+            <h3>Pedidos que se desincronizan</h3>
+            <p>Las comandas se extravían o llegan tarde desde las mesas hasta las áreas de preparación, y nadie sabe bien en qué orden llegaron.</p>
+          </li>
+          <li data-reveal>
+            <h3>Nada reparte los pedidos solo</h3>
+            <p>No existe un canal digital que mande las bebidas a la barra de baristas y la comida y repostería a la cocina.</p>
+          </li>
+          <li data-reveal>
+            <h3>Los insumos se gastan sin registro</h3>
+            <p>La materia prima del almacén no se descuenta según lo que se despacha, así que es imposible seguir el stock en tiempo real.</p>
+          </li>
+        </ol>
+
+      </section>
+
+      <section class="mt__sec" id="mt-arbol" data-mt="arbol" aria-labelledby="h-arbol">
+        <p class="eyebrow">4</p>
+        <h2 class="h2" id="h-arbol" tabindex="-1" data-focus-sub="arbol">Árbol de problemas</h2>
+        <p class="muted small">Se lee de abajo hacia arriba: las causas provocan el problema central y este provoca los efectos. Pasa el cursor sobre una causa para ver qué efecto provoca.</p>
+        <figure class="tree" data-reveal aria-label="Árbol de problemas: causas, problema central y efectos">
+          <div class="tree__row">
+            <p class="tree__label">Efectos</p>
+            <ul class="tree__nodes">
+              <li class="tnode tnode--effect">Demoras en la entrega de pedidos y descontento de los clientes</li>
+              <li class="tnode tnode--effect">Tiempos muertos y cuellos de botella en la barra y la cocina</li>
+              <li class="tnode tnode--effect">Mermas sin contabilizar y desfases de stock</li>
+            </ul>
+          </div>
+          <div class="tree__arrows" aria-hidden="true">
+            <svg class="ico"><use href="#i-up"/></svg><svg class="ico"><use href="#i-up"/></svg><svg class="ico"><use href="#i-up"/></svg>
+          </div>
+          <div class="tree__row">
+            <p class="tree__label">Problema central</p>
+            <div class="tnode tnode--core">Ineficiencia en el flujo de gestión de comandas, la coordinación con las estaciones de producción y el control de insumos en Typica Café (La Paz)</div>
+          </div>
+          <div class="tree__arrows" aria-hidden="true">
+            <svg class="ico"><use href="#i-up"/></svg><svg class="ico"><use href="#i-up"/></svg><svg class="ico"><use href="#i-up"/></svg>
+          </div>
+          <div class="tree__row">
+            <p class="tree__label">Causas</p>
+            <ul class="tree__nodes">
+              <li class="tnode tnode--cause">Comunicación manual entre meseros y cocina o barra</li>
+              <li class="tnode tnode--cause">Ningún sistema reparte los pedidos según su tipo</li>
+              <li class="tnode tnode--cause">Registro de insumos manual e irregular</li>
+            </ul>
+          </div>
+        </figure>
+
+      </section>
+
+      <section class="mt__sec" id="mt-formulacion" data-mt="formulacion" aria-labelledby="h-formulacion">
+        <p class="eyebrow">5</p>
+        <h2 class="h2" id="h-formulacion" tabindex="-1" data-focus-sub="formulacion">Formulación del problema</h2>
+        <blockquote class="formul" data-reveal>
+          <p>¿De qué manera el análisis y diseño estructurado y orientado a objetos de un Sistema de Gestión de Comandas, Estaciones de Producción y Control de Insumos puede optimizar el flujo de trabajo operativo, la coordinación entre áreas y el seguimiento de stock en Typica Café en la ciudad de La Paz?</p>
+        </blockquote>
+      </section>
+
+      <section class="mt__sec" id="mt-objetivos" data-mt="objetivos" aria-labelledby="h-objetivos">
+        <p class="eyebrow">6</p>
+        <h2 class="h2" id="h-objetivos" tabindex="-1" data-focus-sub="objetivos">Propósito del estudio</h2>
+        <div class="goal" data-reveal>
+          <h3>Objetivo general</h3>
+          <p>Analizar y diseñar un sistema informático de Gestión de Comandas, Estaciones de Producción y Control de Insumos para optimizar el ciclo de atención, la preparación de pedidos y el control de stock en Typica Café (La Paz), aplicando los paradigmas del <strong>análisis estructurado</strong> y del <strong>análisis y diseño orientado a objetos</strong> (UML).</p>
+        </div>
+        <h3 class="h3 sub">Objetivos específicos</h3>
+        <ol class="objs">
+          <li data-reveal>
+            <span class="objs__n" aria-hidden="true">1</span>
+            <div><h4>Levantar los requerimientos</h4><p>Reunir y ordenar por prioridad lo que el sistema debe hacer: tomar comandas, enviarlas a las pantallas de barra y cocina, y administrar los insumos.</p></div>
+          </li>
+          <li data-reveal>
+            <span class="objs__n" aria-hidden="true">2</span>
+            <div><h4>Modelar de forma estructurada</h4><p>Armar la estructura lógica del sistema con <span class="term" tabindex="0" data-tip="DFD significa Diagrama de Flujo de Datos: un dibujo que muestra por dónde viaja la información dentro de un sistema.">Diagramas de Flujo de Datos (DFD)</span> y un Diccionario de Datos para el flujo de comandas e insumos.</p></div>
+          </li>
+          <li data-reveal>
+            <span class="objs__n" aria-hidden="true">3</span>
+            <div><h4>Modelar con orientación a objetos</h4><p>Diseñar la solución con diagramas UML (casos de uso, clases, secuencia y actividades) que muestren cómo interactúan mesa, cocina, barra y almacén.</p></div>
+          </li>
+          <li data-reveal>
+            <span class="objs__n" aria-hidden="true">4</span>
+            <div><h4>Diseñar la base de datos y las pantallas</h4><p>Modelar la base de datos relacional y los prototipos de pantalla para registrar comandas y para los monitores de las estaciones de producción.</p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="mt__sec" id="mt-alcance" data-mt="alcance" aria-labelledby="h-alcance">
+        <p class="eyebrow">7</p>
+        <h2 class="h2" id="h-alcance" tabindex="-1" data-focus-sub="alcance">Justificación y alcances</h2>
+        <div class="trio">
+          <article class="note" data-reveal>
+            <p class="note__tag">Dónde aplica</p>
+            <h3>Delimitación geográfica</h3>
+            <p>Solo a la gestión operativa de <strong>Typica Café</strong> en la ciudad de La Paz, Bolivia, en la gestión 2026.</p>
+          </article>
+          <article class="note" data-reveal>
+            <p class="note__tag">Qué incluye</p>
+            <h3>Delimitación funcional</h3>
+            <p>Tres módulos: gestión de comandas (toma y despacho), estaciones de producción (barra y cocina) y control de insumos e inventarios.</p>
+          </article>
+          <article class="note" data-reveal>
+            <p class="note__tag">Por qué</p>
+            <h3>Justificación</h3>
+            <p>Reunir las áreas de Typica Café en una sola plataforma. Enviar las comandas de forma automática acelera la preparación y baja los errores en los pedidos. Controlar los insumos evita faltantes y mermas sin registrar.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="mt__sec" id="mt-metodologia" data-mt="metodologia" aria-labelledby="h-metodologia">
+        <p class="eyebrow">8</p>
+        <h2 class="h2" id="h-metodologia" tabindex="-1" data-focus-sub="metodologia">Método, medios e instrumentos</h2>
+        <div class="split split--even">
+          <article class="note" data-reveal>
+            <h3>Método de investigación</h3>
+            <p>Investigación <strong>aplicada, descriptiva e instrumental</strong>, apoyada en fundamentos de ingeniería de software. El trabajo sigue el ciclo del análisis estructurado y del análisis orientado a objetos.</p>
+          </article>
+          <article class="note" data-reveal>
+            <h3>Instrumentos</h3>
+            <ul class="ticks">
+              <li>Entrevistas semiestructuradas al personal de Typica Café</li>
+              <li>Observación directa del trabajo en salón y barra</li>
+              <li>Herramientas <span class="term" tabindex="0" data-tip="Herramientas CASE: programas que ayudan a dibujar y documentar el análisis y diseño de un sistema.">CASE</span> para el modelado estructurado</li>
+              <li>Herramientas UML para el análisis orientado a objetos</li>
+            </ul>
+          </article>
         </div>
 
-        <div class="method-block reveal reveal-delay-1">
-          <h3>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            Instrumentos Utilizados
-          </h3>
-          <ul>
-            <li>Entrevistas semiestructuradas al personal de Typica Café</li>
-            <li>Observación directa de la dinámica en salón y barra</li>
-            <li>Herramientas CASE para modelado estructurado</li>
-            <li>Herramientas UML para análisis orientado a objetos</li>
-          </ul>
+      </section>
+
+      <section class="mt__sec" id="mt-planificacion" data-mt="planificacion" aria-labelledby="h-planificacion">
+        <p class="eyebrow">9</p>
+        <h2 class="h2" id="h-planificacion" tabindex="-1" data-focus-sub="planificacion">Planificación de actividades</h2>
+        <div class="prose">
+          <p>El trabajo se reparte en cinco fases entre octubre y diciembre de 2026, con borradores a fines de octubre, entrega final a inicios de diciembre y defensa del 8 al 12 de diciembre.</p>
         </div>
-      </div>
+        <p><a class="btn btn--line" href="#cronograma">Ver el cronograma de actividades <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </section>
     </div>
-  </section>
+  </div>
+</section>
 
+<!-- =====================================================================
+     VISTA: ANÁLISIS ESTRUCTURADO
+     ===================================================================== -->
+<section class="view" id="view-analisis-estructurado" data-view-id="analisis-estructurado" x-show="$store.nav.view === 'analisis-estructurado'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">II. Análisis y diseño estructurado</p>
+    <h1 class="h1" tabindex="-1" data-focus>Análisis estructurado</h1>
+    <p class="lead">Analizar un sistema de forma estructurada es dibujar por dónde pasa la información, para que cualquiera pueda seguirla. El paradigma del análisis estructurado utiliza el <strong>modelo ambiental</strong> (qué hay alrededor del sistema) y el <strong>modelo de comportamiento</strong> (qué hace por dentro).</p>
+  </header>
 
-  <!-- ===== DIAGRAMAS DFD ===== -->
-  <section id="diagramas" class="section section--dark">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">07 · Análisis Estructurado</p>
-        <h2 class="section__title">Diagramas de Flujo de Datos (DFD)</h2>
-        <p class="section__desc">
-          Modelado estructurado del flujo de comandas, derivación a estaciones de producción
-          y control de insumos. Usa las pestañas para navegar entre niveles.
+  <nav class="subtabs wrap" aria-label="Secciones del análisis estructurado">
+    <a href="#analisis-estructurado" :class="{ 'is-active': $store.nav.overview }" :aria-current="$store.nav.overview ? 'page' : null">Resumen y simulador</a>
+    <a href="#analisis-estructurado/proposito" :class="{ 'is-active': $store.nav.top === 'proposito' }" :aria-current="$store.nav.top === 'proposito' ? 'page' : null">Declaración de propósitos</a>
+    <a href="#analisis-estructurado/contexto" :class="{ 'is-active': $store.nav.top === 'contexto' }" :aria-current="$store.nav.top === 'contexto' ? 'page' : null">Diagrama de contexto</a>
+    <a href="#analisis-estructurado/acontecimientos" :class="{ 'is-active': $store.nav.top === 'acontecimientos' }" :aria-current="$store.nav.top === 'acontecimientos' ? 'page' : null">Lista de acontecimientos</a>
+    <a href="#analisis-estructurado/dfd" :class="{ 'is-active': $store.nav.top === 'dfd' }" :aria-current="$store.nav.top === 'dfd' ? 'page' : null">Flujo de datos por niveles</a>
+  </nav>
+
+  <div class="wrap ae">
+
+    <!-- ---- Resumen + simulador ---- -->
+    <div x-show="$store.nav.overview" x-cloak>
+
+      <section class="sim" id="simulador" aria-labelledby="sim-h" data-reveal>
+        <div class="sim__head">
+          <p class="eyebrow">Antes de ver los diagramas</p>
+          <h2 class="h2" id="sim-h" tabindex="-1" data-focus-sub="simulador">Sigue un pedido de principio a fin</h2>
+          <p class="muted">Imagina que una mesa pide un café y una porción de repostería. Pulsa <strong>Simular pedido</strong> y mira por dónde pasa. También puedes hacer clic en cualquier parte del dibujo para leer qué hace.</p>
+        </div>
+
+        <div class="sim__grid">
+          <div class="sim__stage" id="sim-stage" role="group" aria-label="Dibujo animado del recorrido de una comanda">
+            <noscript><p class="sim__nojs">El simulador necesita JavaScript. El recorrido es: mesa, registrar comanda, derivar a estaciones, barra y cocina, preparar y despachar, descontar insumos.</p></noscript>
+          </div>
+          <aside class="sim__panel" aria-live="polite" aria-atomic="true">
+            <p class="sim__count" id="sim-count">Listo para empezar</p>
+            <h3 class="sim__title" id="sim-title">Un pedido, seis paradas</h3>
+            <p class="sim__text" id="sim-text">Pulsa «Simular pedido» para ver el recorrido completo, o avanza paso a paso con los botones.</p>
+            <div class="sim__data" id="sim-data"></div>
+          </aside>
+        </div>
+
+        <div class="sim__controls" role="group" aria-label="Controles del simulador">
+          <button class="btn btn--gold" type="button" id="sim-play"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Simular pedido</span></button>
+          <button class="btn btn--line" type="button" id="sim-prev" disabled><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg>Paso anterior</button>
+          <button class="btn btn--line" type="button" id="sim-next">Paso siguiente<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn--line" type="button" id="sim-reset"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg>Reiniciar</button>
+        </div>
+        <p class="sim__legend small">
+          <span><i class="lg lg--ent"></i>Persona o área</span>
+          <span><i class="lg lg--proc"></i>Proceso del sistema</span>
+          <span><i class="lg lg--store"></i><span class="term" tabindex="0" data-tip="Un almacén de datos es el lugar donde el sistema guarda información, como las comandas o el inventario.">Almacén de datos</span></span>
         </p>
-      </div>
+      </section>
 
-      <!-- DFD TABS -->
-      <div class="reveal">
-        <div class="diag-tabs" id="dfd-tabs">
-          <button class="diag-tab active" data-target="dfd-0">Modelo Ambiental</button>
-          <button class="diag-tab" data-target="dfd-1">DFD Nivel 0</button>
-          <button class="diag-tab" data-target="dfd-2">N1 — Registrar Comanda</button>
-          <button class="diag-tab" data-target="dfd-3">N1 — Derivar Estaciones</button>
-          <button class="diag-tab" data-target="dfd-4">N1 — Preparar y Despachar</button>
-          <button class="diag-tab" data-target="dfd-5">N1 — Controlar Insumos</button>
-        </div>
+      <section class="models" aria-labelledby="h-models">
+        <h2 class="h2" id="h-models" data-reveal>Los dos modelos del análisis</h2>
+        <div class="models__grid">
+          <div class="models__col" data-reveal>
+            <p class="eyebrow">Modelo ambiental</p>
+            <p class="muted small">Mira el sistema desde afuera: para qué existe, con quién se comunica y qué hechos lo ponen en marcha.</p>
+            <a class="mcard" href="#analisis-estructurado/proposito" data-tip="Un párrafo que dice para qué existe el sistema y qué problema resuelve.">
+              <span class="mcard__num">1</span>
+              <span><span class="mcard__title">Declaración de propósitos</span>
+              <span class="mcard__text">Para qué existe el sistema, en un párrafo.</span>
+              <span class="tip-inline">Un párrafo que dice para qué existe el sistema y qué problema resuelve.</span></span>
+            </a>
+            <a class="mcard" href="#analisis-estructurado/contexto" data-tip="El sistema se dibuja como una sola caja y se muestra quién le manda datos y quién los recibe.">
+              <span class="mcard__num">2</span>
+              <span><span class="mcard__title">Diagrama de contexto</span>
+              <span class="mcard__text">El sistema como una sola pieza y quién se comunica con él.</span>
+              <span class="tip-inline">El sistema se dibuja como una sola caja y se muestra quién le manda datos y quién los recibe.</span></span>
+            </a>
+            <a class="mcard" href="#analisis-estructurado/acontecimientos" data-tip="Una tabla con los hechos del mundo real que obligan al sistema a reaccionar, por ejemplo: llega un pedido.">
+              <span class="mcard__num">3</span>
+              <span><span class="mcard__title">Lista de acontecimientos</span>
+              <span class="mcard__text">Qué hechos del día a día obligan al sistema a responder.</span>
+              <span class="tip-inline">Una tabla con los hechos del mundo real que obligan al sistema a reaccionar, por ejemplo: llega un pedido.</span></span>
+            </a>
+          </div>
 
-        <div class="diag-panel active" id="dfd-0">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/1_Modelo_ambiental.drawio.html" title="Modelo Ambiental — Diagrama de Contexto" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD — Modelo Ambiental (Diagrama de Contexto):</strong> Actores externos e interacciones con el sistema.</div>
+          <div class="models__col" data-reveal>
+            <p class="eyebrow">Modelo de comportamiento</p>
+            <p class="muted small">Abre el sistema y muestra qué hace por dentro, nivel por nivel.</p>
+            <a class="mcard mcard--big" href="#analisis-estructurado/dfd" data-tip="Parte del diagrama de contexto y lo abre en 4 procesos; cada proceso se abre otra vez en sus pasos.">
+              <span class="mcard__num">4</span>
+              <span><span class="mcard__title"><span class="term" tabindex="0" data-tip="DFD significa Diagrama de Flujo de Datos: un dibujo que muestra por dónde viaja la información dentro de un sistema.">Diagramas de flujo de datos</span> por niveles</span>
+              <span class="mcard__text">Del contexto a los 4 procesos, y de cada proceso a sus pasos. Con zoom, como en un mapa.</span>
+              <span class="tip-inline">Parte del diagrama de contexto y lo abre en 4 procesos; cada proceso se abre otra vez en sus pasos.</span></span>
+            </a>
+            <ul class="jump" aria-label="Ir directo a un nivel">
+              <li><a href="#analisis-estructurado/dfd/nivel-0">Nivel 0</a></li>
+              <li><a href="#analisis-estructurado/dfd/proceso-1">1. Registrar comanda</a></li>
+              <li><a href="#analisis-estructurado/dfd/proceso-2">2. Derivar a estaciones</a></li>
+              <li><a href="#analisis-estructurado/dfd/proceso-3">3. Preparar y despachar</a></li>
+              <li><a href="#analisis-estructurado/dfd/proceso-4">4. Controlar insumos</a></li>
+            </ul>
           </div>
         </div>
-        <div class="diag-panel" id="dfd-1">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/2_DFD_Nivel_0 (2).drawio.html" title="DFD Nivel 0" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD Nivel 0:</strong> Procesos principales del sistema y flujos de datos entre ellos.</div>
-          </div>
-        </div>
-        <div class="diag-panel" id="dfd-2">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/3_Nivel1_Registrar_comanda .drawio.html" title="Nivel 1 — Registrar Comanda" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD Nivel 1 — Registrar Comanda:</strong> Detalle del proceso de toma y registro de pedidos.</div>
-          </div>
-        </div>
-        <div class="diag-panel" id="dfd-3">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/4_Nivel1_Derivar_estaciones.drawio.html" title="Nivel 1 — Derivar Estaciones" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD Nivel 1 — Derivar Estaciones:</strong> Enrutamiento automático de ítems a Barra o Cocina.</div>
-          </div>
-        </div>
-        <div class="diag-panel" id="dfd-4">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/5_Nivel1_Preparar_despachar.drawio.html" title="Nivel 1 — Preparar y Despachar" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD Nivel 1 — Preparar y Despachar:</strong> Flujo de preparación en estaciones y despacho al mesero.</div>
-          </div>
-        </div>
-        <div class="diag-panel" id="dfd-5">
-          <div class="diag-iframe-wrap">
-            <iframe src="assets/diagramas/6_Nivel1_Controlar_insumos.drawio.html" title="Nivel 1 — Controlar Insumos" loading="lazy"></iframe>
-            <div class="diag-caption"><strong>DFD Nivel 1 — Controlar Insumos:</strong> Deducción de stock, alertas y gestión de inventario.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Módulos del sistema -->
-      <div style="margin-top:4rem;">
-        <div class="section__header reveal">
-          <p class="section__label">Módulos Diseñados</p>
-          <h2 class="section__title" style="font-size:1.4rem;">Arquitectura funcional del sistema</h2>
-        </div>
-        <div class="problems-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="problem-card reveal">
-            <div class="problem-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-            </div>
-            <h3>Módulo de Gestión de Comandas</h3>
-            <p>Toma y despacho de pedidos desde mesa hacia las estaciones de producción con registro digital en tiempo real.</p>
-          </div>
-          <div class="problem-card reveal reveal-delay-1">
-            <div class="problem-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            </div>
-            <h3>Módulo de Estaciones de Producción</h3>
-            <p>Pantallas digitales independientes para la Barra de Baristas y la Cocina, con colas de pedidos ordenadas por prioridad.</p>
-          </div>
-          <div class="problem-card reveal reveal-delay-2">
-            <div class="problem-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            </div>
-            <h3>Módulo de Control de Insumos</h3>
-            <p>Deducción automatizada de materia prima en almacén según las preparaciones despachadas, con alertas de stock mínimo.</p>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
-  </section>
 
-  <!-- ===== DIAGRAMAS UML ===== -->
-  <section id="uml" class="section section--brown">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">08 · Análisis Orientado a Objetos</p>
-        <h2 class="section__title">Diagramas UML</h2>
-        <p class="section__desc">
-          Modelado orientado a objetos del sistema: Casos de Uso, Clases, Secuencia y
-          Actividades representando la interacción entre mesa, cocina, barra y almacén.
-        </p>
+    <!-- ---- Declaración de propósitos ---- -->
+    <section class="ae__sub" x-show="$store.nav.top === 'proposito'" x-cloak aria-labelledby="h-proposito">
+      <p class="eyebrow">Modelo ambiental · 1 de 3</p>
+      <h2 class="h2" id="h-proposito" tabindex="-1" data-focus-sub="proposito">Declaración de propósitos</h2>
+      <blockquote class="purpose" data-reveal>
+        <p>«El sistema tiene como objetivo registrar, validar y derivar las comandas tomadas en mesa hacia las estaciones de producción (barra y cocina), informar el estado de preparación de cada pedido y controlar el consumo de insumos en almacén, generando alertas de stock bajo, órdenes de compra y reportes para la gerencia de Typica Café.»</p>
+      </blockquote>
+      <p class="purpose__plain" data-reveal><strong>En palabras simples:</strong> el sistema anota los pedidos de las mesas, los manda solo a la barra o a la cocina, dice cómo va cada uno y lleva la cuenta de los insumos que se gastan, para avisar cuándo falta algo y qué comprar.</p>
+      <ul class="verbs" data-reveal>
+        <li><strong>Registrar</strong><span>las comandas de cada mesa</span></li>
+        <li><strong>Derivar</strong><span>cada ítem a la barra o a la cocina</span></li>
+        <li><strong>Informar</strong><span>el estado del pedido</span></li>
+        <li><strong>Controlar</strong><span>insumos, alertas y reportes</span></li>
+      </ul>
+      <p class="next"><a class="btn btn--line" href="#analisis-estructurado/contexto">Siguiente: diagrama de contexto <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </section>
+
+    <!-- ---- Diagrama de contexto ---- -->
+    <section class="ae__sub" x-show="$store.nav.top === 'contexto'" x-cloak aria-labelledby="h-contexto">
+      <p class="eyebrow">Modelo ambiental · 2 de 3</p>
+      <h2 class="h2" id="h-contexto" tabindex="-1" data-focus-sub="contexto">Diagrama de contexto</h2>
+      <p class="muted">El sistema aparece como una sola pieza, en el centro. Alrededor están las personas y organizaciones que le envían datos o los reciben, y cada flecha lleva el nombre del dato.</p>
+      <div class="viewer-host" data-viewer data-diagram="contexto">
+        <a class="btn btn--line" href="assets/diagramas/1_Modelo_ambiental.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
       </div>
+      <p class="next"><a class="btn btn--line" href="#analisis-estructurado/acontecimientos">Siguiente: lista de acontecimientos <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </section>
 
-      <div class="reveal">
-        <div class="diag-iframe-wrap diag-iframe-wrap--uml">
-          <iframe src="assets/diagramas/diagrama_UML.html" title="Diagramas UML del Sistema" loading="lazy"></iframe>
-          <div class="diag-caption"><strong>Diagramas UML:</strong> Casos de Uso · Clases · Secuencia · Actividades — Sistema de Gestión Typica Café.</div>
+    <!-- ---- Lista de acontecimientos ---- -->
+    <section class="ae__sub" x-show="$store.nav.top === 'acontecimientos'" x-cloak aria-labelledby="h-acont">
+      <p class="eyebrow">Modelo ambiental · 3 de 3</p>
+      <h2 class="h2" id="h-acont" tabindex="-1" data-focus-sub="acontecimientos">Lista de acontecimientos</h2>
+      <p class="muted">Un acontecimiento es un hecho del día a día que obliga al sistema a hacer algo. Cada línea dice quién hace qué. Más abajo, el detalle de los datos que entran y salen en cada caso.</p>
+      <ol class="events" data-reveal>
+        <li>El mesero registra la comanda de la mesa (o la modifica / cancela).</li>
+        <li>El sistema envía el ticket de bebidas al barista y el ticket de comida al cocinero.</li>
+        <li>El barista actualiza el estado de preparación de las bebidas.</li>
+        <li>El cocinero actualiza el estado de preparación de la comida.</li>
+        <li>El sistema avisa al mesero que el pedido está listo.</li>
+        <li>El encargado de almacén registra el ingreso de insumos, los ajustes y las mermas.</li>
+        <li>El proveedor entrega los insumos con su nota de entrega.</li>
+        <li>El sistema emite alertas de stock bajo y órdenes de compra al proveedor.</li>
+        <li>El gerente solicita reportes de consumo e inventario.</li>
+      </ol>
+      <details class="detail">
+        <summary>Detalle de flujos</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Lista de acontecimientos, desplazable en horizontal">
+        <table class="dtable">
+          <caption class="sr-only">Lista de acontecimientos del sistema, derivada del diagrama de contexto</caption>
+          <thead>
+            <tr><th scope="col">Entidad externa</th><th scope="col">Acontecimiento</th><th scope="col">Flujo de entrada</th><th scope="col">Respuesta del sistema</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mesero</th><td>Registra un pedido de una mesa</td><td><code>DATOS DE LA COMANDA</code></td><td><code>CONFIRMACIÓN DE COMANDA</code></td></tr>
+            <tr><th scope="row">Barista</th><td>Llega un pedido que incluye bebidas</td><td class="dim">Ninguno (sale de la comanda registrada)</td><td><code>TICKET DE BEBIDAS</code></td></tr>
+            <tr><th scope="row">Barista</th><td>Avanza la preparación de las bebidas</td><td><code>ESTADO DE PREPARACIÓN DE BEBIDAS</code></td><td class="dim">Actualiza el estado de la comanda</td></tr>
+            <tr><th scope="row">Cocinero</th><td>Llega un pedido que incluye comida o repostería</td><td class="dim">Ninguno (sale de la comanda registrada)</td><td><code>TICKET DE COMIDA</code></td></tr>
+            <tr><th scope="row">Cocinero</th><td>Avanza la preparación de la comida</td><td><code>ESTADO DE PREPARACIÓN DE COMIDA</code></td><td class="dim">Actualiza el estado de la comanda</td></tr>
+            <tr><th scope="row">Mesero</th><td>Todo el pedido queda preparado</td><td class="dim">Estados de bebidas y comida completos</td><td><code>AVISO DE PEDIDO LISTO</code></td></tr>
+            <tr><th scope="row">Encargado de almacén</th><td>Entran insumos, o se registran mermas o ajustes</td><td><code>INGRESO DE INSUMOS / AJUSTES Y MERMAS</code></td><td><code>ALERTAS DE STOCK BAJO</code> cuando corresponde</td></tr>
+            <tr><th scope="row">Proveedor</th><td>Entrega insumos en el local</td><td><code>NOTA DE ENTREGA</code></td><td class="dim">Registra el ingreso de insumos</td></tr>
+            <tr><th scope="row">Proveedor</th><td>Hay que reponer insumos</td><td class="dim">Ninguno (sale del control de stock)</td><td><code>ORDEN DE COMPRA</code></td></tr>
+            <tr><th scope="row">Gerente</th><td>Pide información de consumo e inventario</td><td><code>SOLICITUD DE REPORTES</code></td><td><code>REPORTE DE CONSUMO E INVENTARIO</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      </details>
+      <p class="next"><a class="btn btn--line" href="#analisis-estructurado/dfd">Siguiente: abrir el sistema por dentro <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </section>
+
+    <!-- ---- Explorador DFD ---- -->
+    <section class="ae__sub" x-show="$store.nav.top === 'dfd'" x-cloak aria-labelledby="h-dfd">
+      <p class="eyebrow">Modelo de comportamiento</p>
+      <h2 class="h2" id="h-dfd" tabindex="-1" data-focus-sub="dfd">Diagramas de flujo de datos por niveles</h2>
+      <p class="muted">Un <span class="term" tabindex="0" data-tip="DFD significa Diagrama de Flujo de Datos: un dibujo que muestra por dónde viaja la información dentro de un sistema.">Diagrama de Flujo de Datos (DFD)</span> se lee como un mapa con zoom. Empiezas con el sistema entero y vas acercándote: primero sus 4 procesos principales y después los pasos de cada uno.</p>
+
+      <div class="explorer">
+        <div class="explorer__map">
+          <div class="explorer__bar">
+            <nav aria-label="Nivel actual"><ol class="lvl-crumbs" id="lvl-crumbs"></ol></nav>
+            <button class="btn btn--line btn--sm" type="button" id="lvl-up" disabled><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg>Subir un nivel</button>
+          </div>
+          <div class="explorer__svg" id="map-host" role="group" aria-label="Mapa de niveles. Haz clic en un círculo para acercarte."></div>
+          <p class="explorer__hint" id="map-hint" aria-live="polite">Haz clic en el círculo central para ver qué hay dentro del sistema.</p>
         </div>
       </div>
-    </div>
-  </section>
 
-
-  <!-- ===== PLANIFICACIÓN (GANTT) ===== -->
-  <section id="planificacion" class="section section--brown">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">09 · Planificación</p>
-        <h2 class="section__title">Cronograma de actividades 2026</h2>
-        <p class="section__desc">Diagrama de Gantt con las fases del proyecto académico.</p>
+      <div class="viewer-host" data-viewer data-diagram="contexto" id="viewer-dfd">
+        <a class="btn btn--line" href="assets/diagramas/2_DFD_Nivel_0%20%282%29.drawio.html" target="_blank" rel="noopener">Abrir el diagrama de nivel 0 en una pestaña nueva</a>
       </div>
+    </section>
+  </div>
+</section>
 
-      <div class="reveal" style="overflow-x:auto;">
-        <table class="gantt-table">
+<!-- =====================================================================
+     VISTA: ORIENTADO A OBJETOS
+     ===================================================================== -->
+<section class="view" id="view-orientado-objetos" data-view-id="orientado-objetos" x-show="$store.nav.view === 'orientado-objetos'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">III. Análisis y diseño orientado a objetos</p>
+    <h1 class="h1" tabindex="-1" data-focus>Orientado a objetos</h1>
+    <p class="lead">El paradigma orientado a objetos se basa en <span class="term" tabindex="0" data-tip="UML significa Lenguaje Unificado de Modelado: un conjunto de dibujos estándar para describir cómo está hecho un sistema de software.">UML</span> (Lenguaje Unificado de Modelado) y en este proyecto considera estos diagramas:</p>
+  </header>
+
+  <div class="wrap oo">
+    <div class="oo__cards" x-show="$store.nav.top === ''" x-cloak>
+      <a class="ocard" href="#orientado-objetos/casos-de-uso" data-tip="Muestra qué puede hacer cada persona con el sistema: el mesero registra pedidos, el barista actualiza estados." data-reveal>
+        <span class="ocard__status">Ver diagrama</span>
+        <span class="ocard__title">Diagrama de casos de uso</span>
+        <span class="ocard__text">Qué puede hacer cada persona con el sistema.</span>
+        <span class="tip-inline">Muestra qué puede hacer cada persona con el sistema: el mesero registra pedidos, el barista actualiza estados.</span>
+      </a>
+      <a class="ocard" href="#orientado-objetos/clases" data-tip="Muestra las piezas del sistema (Comanda, Producto, Insumo…), qué datos guarda cada una y cómo se relacionan." data-reveal>
+        <span class="ocard__status">Ver diagrama</span>
+        <span class="ocard__title">Diagrama de clases</span>
+        <span class="ocard__text">Las piezas del sistema y cómo se relacionan.</span>
+        <span class="tip-inline">Muestra las piezas del sistema (Comanda, Producto, Insumo…), qué datos guarda cada una y cómo se relacionan.</span>
+      </a>
+      <a class="ocard" href="#orientado-objetos/secuencia" data-tip="Muestra, de arriba hacia abajo, qué mensaje le manda cada parte a la otra durante un proceso, en orden." data-reveal>
+        <span class="ocard__status">Ver diagrama</span>
+        <span class="ocard__title">Diagrama de secuencia</span>
+        <span class="ocard__text">Qué mensajes se mandan, en qué orden.</span>
+        <span class="tip-inline">Muestra, de arriba hacia abajo, qué mensaje le manda cada parte a la otra durante un proceso, en orden.</span>
+      </a>
+      <a class="ocard" href="#orientado-objetos/comunicacion" data-tip="Parecido al de secuencia, pero se fija en quién habla con quién y no en el orden del tiempo." data-reveal>
+        <span class="ocard__status">Ver diagrama</span>
+        <span class="ocard__title">Diagrama de comunicación</span>
+        <span class="ocard__text">Quién habla con quién.</span>
+        <span class="tip-inline">Parecido al de secuencia, pero se fija en quién habla con quién y no en el orden del tiempo.</span>
+      </a>
+    </div>
+
+    <nav class="subtabs" aria-label="Diagramas orientados a objetos" x-show="$store.nav.top !== ''" x-cloak>
+      <a href="#orientado-objetos">Todos los diagramas</a>
+      <a href="#orientado-objetos/casos-de-uso" :class="{ 'is-active': $store.nav.top === 'casos-de-uso' }" :aria-current="$store.nav.top === 'casos-de-uso' ? 'page' : null">Casos de uso</a>
+      <a href="#orientado-objetos/clases" :class="{ 'is-active': $store.nav.top === 'clases' }" :aria-current="$store.nav.top === 'clases' ? 'page' : null">Clases</a>
+      <a href="#orientado-objetos/secuencia" :class="{ 'is-active': $store.nav.top === 'secuencia' }" :aria-current="$store.nav.top === 'secuencia' ? 'page' : null">Secuencia</a>
+      <a href="#orientado-objetos/comunicacion" :class="{ 'is-active': $store.nav.top === 'comunicacion' }" :aria-current="$store.nav.top === 'comunicacion' ? 'page' : null">Comunicación</a>
+    </nav>
+
+    <section class="oo__sub" x-show="$store.nav.top === 'clases'" x-cloak aria-labelledby="h-clases">
+      <h2 class="h2" id="h-clases" tabindex="-1" data-focus-sub="clases">Diagrama de clases</h2>
+      <p class="muted">Cada caja es una <strong>clase</strong>: un tipo de cosa que el sistema necesita recordar (una comanda, un producto, un insumo). Dentro de la caja están sus datos. Las líneas dicen cómo se relacionan, y los números dicen cuántas hay de cada lado.</p>
+      <div class="viewer-host" data-viewer data-diagram="clases">
+        <a class="btn btn--line" href="assets/diagramas/diagrama_UML.html" target="_blank" rel="noopener">Abrir el diagrama de clases en una pestaña nueva</a>
+      </div>
+    </section>
+
+    <section class="oo__sub" x-show="$store.nav.top === 'casos-de-uso'" x-cloak aria-labelledby="h-cu">
+      <h2 class="h2" id="h-cu" tabindex="-1" data-focus-sub="casos-de-uso">Diagrama de casos de uso</h2>
+      <p class="muted">Muestra qué puede hacer cada persona con el sistema. Cada figura humana es un <strong>actor</strong> y cada óvalo es algo que el sistema le permite hacer.</p>
+      <div class="viewer-host" data-viewer data-diagram="casos">
+        <a class="btn btn--line" href="assets/diagramas/7_UML_Casos_de_uso.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
+      </div>
+    </section>
+
+    <section class="oo__sub" x-show="$store.nav.top === 'secuencia'" x-cloak aria-labelledby="h-sec">
+      <h2 class="h2" id="h-sec" tabindex="-1" data-focus-sub="secuencia">Diagrama de secuencia</h2>
+      <p class="muted">Cuenta una historia de arriba hacia abajo: quién le manda qué mensaje a quién, en qué orden, desde que el mesero envía la comanda.</p>
+      <div class="viewer-host" data-viewer data-diagram="secuencia">
+        <a class="btn btn--line" href="assets/diagramas/8_UML_Secuencia.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
+      </div>
+    </section>
+
+    <section class="oo__sub" x-show="$store.nav.top === 'comunicacion'" x-cloak aria-labelledby="h-com">
+      <h2 class="h2" id="h-com" tabindex="-1" data-focus-sub="comunicacion">Diagrama de comunicación</h2>
+      <p class="muted">Muestra los mismos objetos del diagrama de secuencia, pero se fija en quién se conecta con quién. Los números indican el orden de los mensajes.</p>
+      <div class="viewer-host" data-viewer data-diagram="comunicacion">
+        <a class="btn btn--line" href="assets/diagramas/9_UML_Comunicacion.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<!-- =====================================================================
+     VISTA: CRONOGRAMA
+     ===================================================================== -->
+<section class="view" id="view-cronograma" data-view-id="cronograma" x-show="$store.nav.view === 'cronograma'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">Qué se hace y cuándo</p>
+    <h1 class="h1" tabindex="-1" data-focus>Cronograma</h1>
+    <p class="lead">Cronograma de actividades (<span class="term" tabindex="0" data-tip="Un diagrama de Gantt es una tabla con barras que muestran en qué fechas se hace cada actividad.">diagrama de Gantt</span>). Cada barra marca los días en que se trabaja una fase, entre octubre y diciembre de 2026.</p>
+  </header>
+
+  <div class="wrap">
+    <ul class="gkey" aria-label="Qué significa cada tipo de barra">
+      <li><i class="gkey__sw gkey__sw--draft"></i>Borrador</li>
+      <li><i class="gkey__sw gkey__sw--final"></i>Entrega final</li>
+      <li><i class="gkey__sw gkey__sw--defense"></i>Defensa</li>
+    </ul>
+
+    <div class="gantt" data-gantt data-reveal>
+      <div class="gantt__scroll" tabindex="0" role="region" aria-label="Cronograma de actividades, desplazable en horizontal">
+        <table class="gantt__table">
+          <caption class="sr-only">Cronograma de actividades del proyecto, de octubre a diciembre de 2026</caption>
           <thead>
             <tr>
-              <th style="min-width:200px;">Fase / Tarea</th>
-              <th>Octubre 2026</th>
-              <th>Noviembre 2026</th>
-              <th>Diciembre 2026</th>
-              <th>Entregable</th>
+              <th scope="col">Fase</th>
+              <th scope="col">Octubre<small>27 al 31</small></th>
+              <th scope="col">Noviembre<small>1 al 30</small></th>
+              <th scope="col">Diciembre<small>1 al 12</small></th>
+              <th scope="col">Entregable</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong style="color:var(--cream);">Fase 1</strong><br/><span style="font-size:0.8rem;">Generalidades y Sitio Web</span></td>
-              <td><div class="gantt-bar gantt-bar--oct" style="width:100%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">27–29 Oct (Borrador)</span></td>
-              <td>—</td>
-              <td><div class="gantt-bar gantt-bar--dec" style="width:40%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">01–07 Dic (Final)</span></td>
-              <td><span class="deliverable-badge">Blog / Sitio Web publicado</span></td>
+              <th scope="row"><span class="phase">Fase 1</span>Generalidades y sitio web</th>
+              <td><div class="track"><span class="bar bar--draft" style="--l:0%;--w:60%"></span></div><span class="cap">27–29 oct</span></td>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><span class="badge">Blog / sitio web publicado</span></td>
             </tr>
             <tr>
-              <td><strong style="color:var(--cream);">Fase 2</strong><br/><span style="font-size:0.8rem;">Análisis Estructurado (DFDs)</span></td>
-              <td><div class="gantt-bar gantt-bar--oct" style="width:100%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">27–29 Oct (Borrador)</span></td>
-              <td>—</td>
-              <td><div class="gantt-bar gantt-bar--dec" style="width:40%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">01–07 Dic (Final)</span></td>
-              <td><span class="deliverable-badge">Diagramas DFD y Diccionario</span></td>
+              <th scope="row"><span class="phase">Fase 2</span>Análisis estructurado (DFD)</th>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><div class="track"><span class="bar bar--final" style="--l:0%;--w:50%"></span></div><span class="cap">Semanas 1–2</span></td>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><span class="badge">Diagramas DFD y diccionario de datos</span></td>
             </tr>
             <tr>
-              <td><strong style="color:var(--cream);">Fase 3</strong><br/><span style="font-size:0.8rem;">Análisis Orientado a Objetos</span></td>
-              <td><div class="gantt-bar gantt-bar--oct" style="width:100%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">27–29 Oct (Borrador)</span></td>
-              <td>—</td>
-              <td><div class="gantt-bar gantt-bar--dec" style="width:40%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">01–07 Dic (Final)</span></td>
-              <td><span class="deliverable-badge">Diagramas UML completos</span></td>
+              <th scope="row"><span class="phase">Fase 3</span>Análisis orientado a objetos</th>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><div class="track"><span class="bar bar--final" style="--l:50%;--w:50%"></span></div><span class="cap">Semanas 3–4</span></td>
+              <td><div class="track"><span class="bar bar--final" style="--l:0%;--w:58.33%"></span></div><span class="cap">Semana 1 (1–7 dic)</span></td>
+              <td><span class="badge">Diagramas UML completos</span></td>
             </tr>
             <tr>
-              <td><strong style="color:var(--cream);">Fase 4</strong><br/><span style="font-size:0.8rem;">Consolidación y Formato impreso</span></td>
-              <td>—</td>
-              <td>—</td>
-              <td><div class="gantt-bar gantt-bar--dec" style="width:55%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">01–07 Dic</span></td>
-              <td><span class="deliverable-badge">Documento Word/PDF final</span></td>
+              <th scope="row"><span class="phase">Fase 4</span>Consolidación y formato impreso</th>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><div class="track"><span class="bar bar--final" style="--l:0%;--w:58.33%"></span></div><span class="cap">1–7 dic</span></td>
+              <td><span class="badge">Documento Word y PDF final</span></td>
             </tr>
             <tr>
-              <td><strong style="color:var(--cream);">Fase 5</strong><br/><span style="font-size:0.8rem;">Entrega y Defensa Final</span></td>
-              <td>—</td>
-              <td>—</td>
-              <td><div class="gantt-bar gantt-bar--dec" style="width:85%;"></div><span style="font-size:0.72rem;color:rgba(245,240,232,0.6);">08–12 Dic</span></td>
-              <td><span class="deliverable-badge">Defensa del Proyecto</span></td>
+              <th scope="row"><span class="phase">Fase 5</span>Entrega y defensa final</th>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><span class="cap cap--none">Sin actividad</span></td>
+              <td><div class="track"><span class="bar bar--defense" style="--l:58.33%;--w:41.67%"></span></div><span class="cap">8–12 dic</span></td>
+              <td><span class="badge">Defensa del proyecto</span></td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-  </section>
+    <p class="muted small gnote">En pantallas angostas, desliza la tabla hacia los lados para ver todas las columnas.</p>
+  </div>
+</section>
 
+<!-- =====================================================================
+     VISTA: VIDEO
+     ===================================================================== -->
+<section class="view" id="view-video" data-view-id="video" x-show="$store.nav.view === 'video'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">Tutorial</p>
+    <h1 class="h1" tabindex="-1" data-focus>Video: cómo se hace un diagrama</h1>
+    <p class="lead">Un video corto que muestra, con el mouse a la vista, cómo dibujar un diagrama (por ejemplo el de casos de uso o el de contexto) con <strong>draw.io</strong>, una herramienta gratuita que funciona en el navegador. Los diagramas de esta página se hicieron así.</p>
+  </header>
 
-  <!-- ===== EQUIPO ===== -->
-  <section id="equipo" class="section section--dark">
-    <div class="container">
-      <div class="section__header reveal">
-        <p class="section__label">10 · Equipo</p>
-        <h2 class="section__title">Integrantes del proyecto</h2>
-      </div>
-
-      <div class="team-grid">
-        <div class="team-card reveal">
-          <div class="team-card__avatar">BA</div>
-          <h3>Bryan Orlando<br/>Apaza Pacheco</h3>
-          <span>Integrante</span>
-        </div>
-        <div class="team-card reveal reveal-delay-1">
-          <div class="team-card__avatar">AA</div>
-          <h3>Alan Josué<br/>Aquino Condori</h3>
-          <span>Integrante</span>
-        </div>
-        <div class="team-card reveal reveal-delay-2">
-          <div class="team-card__avatar">CC</div>
-          <h3>Carlos Daniel<br/>Calcina Zanca</h3>
-          <span>Integrante</span>
-        </div>
-        <div class="team-card reveal reveal-delay-3">
-          <div class="team-card__avatar">FC</div>
-          <h3>Fabiola Shirley<br/>Cordero Mollostaca</h3>
-          <span>Integrante</span>
-        </div>
-        <div class="team-card reveal">
-          <div class="team-card__avatar">IC</div>
-          <h3>Ivan<br/>Cuentas Mamani</h3>
-          <span>Integrante</span>
-        </div>
+  <div class="wrap vid">
+    <div class="player" id="player" data-reveal>
+      <video id="tutorial" controls preload="none" poster="assets/images/typica_3.webp" width="1280" height="720" src="assets/video/tutorial.mp4">
+        Tu navegador no puede reproducir este video.
+      </video>
+      <!-- Estado vacío: se muestra solo si assets/video/tutorial.mp4 no existe o falla al cargar -->
+      <div class="player__empty" id="player-empty" hidden>
+        <svg class="player__ico" aria-hidden="true"><use href="#i-video"/></svg>
+        <p class="player__title">Video en preparación</p>
+        <p class="player__text">Todavía estamos grabando este tutorial. Mientras tanto, abajo tienes los mismos pasos escritos.</p>
       </div>
     </div>
-  </section>
+    <!-- Alternativa: video de YouTube. Reemplaza VIDEO_ID, borra el <video> de arriba y quita el atributo hidden del contenedor si hace falta.
+    <iframe class="player__yt" src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Tutorial: cómo se hace un diagrama" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    -->
 
+    <section class="steps" aria-labelledby="h-steps">
+      <h2 class="h2" id="h-steps" tabindex="-1" data-focus-sub="pasos">Los pasos, por escrito</h2>
+      <p class="muted">Sirven como guía mientras ves el video, o por si prefieres leer. Para un diagrama de flujo de datos solo necesitas cuatro formas: rectángulo, círculo, líneas paralelas y flechas.</p>
+      <ol class="steplist">
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">1</span>
+          <div><h3>Abre diagrams.net</h3><p>Entra a <a href="https://app.diagrams.net" target="_blank" rel="noopener">app.diagrams.net</a> (antes se llamaba draw.io). No necesitas cuenta: cuando te pregunte dónde guardar, elige tu dispositivo.</p></div>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">2</span>
+          <div><h3>Crea un diagrama nuevo</h3><p>Elige «Crear diagrama nuevo» y empieza con la plantilla en blanco. Ponle un nombre, por ejemplo «Diagrama de contexto».</p></div>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">3</span>
+          <div><h3>Rectángulo = entidad externa</h3><p>Del panel de formas de la izquierda arrastra un rectángulo. Representa una persona u organización que se comunica con el sistema: Mesero, Barista, Proveedor.</p></div>
+          <svg class="steplist__ico" viewBox="0 0 64 44" aria-hidden="true"><rect x="6" y="8" width="52" height="28" rx="2"/></svg>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">4</span>
+          <div><h3>Círculo = proceso</h3><p>Arrastra una elipse y mantén Shift mientras cambias su tamaño para que quede redonda. Escribe lo que el sistema hace: «1. Registrar comanda».</p></div>
+          <svg class="steplist__ico" viewBox="0 0 64 44" aria-hidden="true"><circle cx="32" cy="22" r="17"/></svg>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">5</span>
+          <div><h3>Líneas paralelas = almacén de datos</h3><p>Un almacén es donde el sistema guarda información. Búscalo con el buscador de formas («almacén» o «data store») o dibuja dos líneas horizontales paralelas y escribe «D1. Comandas».</p></div>
+          <svg class="steplist__ico" viewBox="0 0 64 44" aria-hidden="true"><path d="M8 12h48M8 32h48M8 12v20"/></svg>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">6</span>
+          <div><h3>Conecta con flechas y ponles nombre</h3><p>Pasa el mouse sobre una forma: aparecen flechitas azules. Arrastra una hasta la otra forma. Haz doble clic sobre la flecha y escribe el dato que viaja, por ejemplo «TICKET DE BEBIDAS».</p></div>
+          <svg class="steplist__ico" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 22h48m-10-9 10 9-10 9"/></svg>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">7</span>
+          <div><h3>Revisa el diagrama</h3><p>Toda flecha debe tener nombre. Un almacén se conecta con procesos, no directamente con personas. Si algo no se entiende a primera vista, acomódalo hasta que se lea de izquierda a derecha.</p></div>
+        </li>
+        <li data-reveal>
+          <span class="steplist__n" aria-hidden="true">8</span>
+          <div><h3>Exporta el resultado</h3><p>Ve a Archivo → Exportar como y elige <strong>HTML</strong> (el que usamos en esta página) o <strong>PNG</strong> si lo necesitas como imagen. Guárdalo en tu computadora.</p></div>
+        </li>
+      </ol>
+    </section>
+  </div>
+</section>
 
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__inner">
-        <div class="footer__brand">
-          <img src="assets/images/logo_umsa.svg" alt="UMSA" />
-          <div>
-            <div class="footer__brand-name">UMSA — Carrera de Informática</div>
-            <div class="footer__brand-sub">Facultad de Ciencias Puras y Naturales</div>
-          </div>
-        </div>
+<!-- =====================================================================
+     VISTA: CONTACTOS
+     ===================================================================== -->
+<section class="view" id="view-contactos" data-view-id="contactos" x-show="$store.nav.view === 'contactos'" x-cloak>
+  <header class="view__head wrap">
+    <p class="eyebrow">Quiénes somos</p>
+    <h1 class="h1" tabindex="-1" data-focus>Contactos</h1>
+    <p class="lead">Somos cinco estudiantes de la Carrera de Informática de la UMSA. Este proyecto es parte de la materia Análisis y Diseño de Sistemas.</p>
+  </header>
 
-        <div class="footer__info">
-          <strong>Proyecto ADOO 2026</strong><br/>
-          Sistema de Gestión para Typica Café · La Paz, Bolivia<br/>
-          Materia: Análisis y Diseño de Sistemas
-        </div>
+  <div class="wrap">
+    <ul class="people">
+      <!-- COMPLETAR: añadir correo en data-email="" de cada integrante cuando el equipo lo confirme. No inventar datos. -->
+      <li class="person" data-email="" data-reveal><span class="person__av" aria-hidden="true">BA</span><div><h2 class="person__name">Bryan Orlando<br>Apaza Pacheco</h2><p class="person__role">Integrante</p></div></li>
+      <li class="person" data-email="" data-reveal><span class="person__av" aria-hidden="true">AA</span><div><h2 class="person__name">Alan Josué<br>Aquino Condori</h2><p class="person__role">Integrante</p></div></li>
+      <li class="person" data-email="" data-reveal><span class="person__av" aria-hidden="true">CC</span><div><h2 class="person__name">Carlos Daniel<br>Calcina Zanca</h2><p class="person__role">Integrante</p></div></li>
+      <li class="person" data-email="" data-reveal><span class="person__av" aria-hidden="true">FC</span><div><h2 class="person__name">Fabiola Shirley<br>Cordero Mollostaca</h2><p class="person__role">Integrante</p></div></li>
+      <li class="person" data-email="" data-reveal><span class="person__av" aria-hidden="true">IC</span><div><h2 class="person__name">Ivan<br>Cuentas Mamani</h2><p class="person__role">Integrante</p></div></li>
+    </ul>
+
+    <div class="inst-card" data-reveal>
+      <div>
+        <h2 class="h3">Institución</h2>
+        <p>Universidad Mayor de San Andrés (UMSA)<br>Carrera de Informática<br>Facultad de Ciencias Puras y Naturales<br>La Paz, Bolivia</p>
+      </div>
+      <div class="inst-card__links">
+        <a class="btn btn--primary" href="https://github.com/AlanJAquinoC/PROYECTO_INF_241_TYPICA" target="_blank" rel="noopener">
+          <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg>
+          Repositorio en GitHub
+        </a>
       </div>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script src="assets/js/main.js" defer></script>
+</main>
+
+<footer class="foot" data-dark>
+  <!-- La noche cae sobre las mismas montañas del amanecer -->
+  <div class="night" aria-hidden="true">
+    <svg class="nl nl--sky" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2E9DA"/><stop offset=".22" stop-color="#D8B595"/><stop offset=".48" stop-color="#6B4636"/><stop offset=".78" stop-color="#2A1C16"/><stop offset="1" stop-color="#1A120E"/></linearGradient></defs>
+      <rect width="1600" height="560" fill="url(#nsky)"/>
+      <circle cx="1130" cy="300" r="30" fill="#F3E3C3"/><circle cx="1142" cy="292" r="27" fill="#4E3428" opacity=".9"/>
+    </svg>
+    <span class="star" style="left:12%;top:58%"></span><span class="star" style="left:24%;top:52%;--d:1.3s"></span><span class="star" style="left:37%;top:61%;--d:.6s"></span><span class="star" style="left:48%;top:55%;--d:2.1s"></span><span class="star" style="left:61%;top:50%;--d:.9s"></span><span class="star" style="left:79%;top:57%;--d:1.7s"></span><span class="star" style="left:88%;top:51%;--d:.3s"></span><span class="star" style="left:6%;top:64%;--d:2.4s"></span>
+    <svg class="nl nl--far" data-speed="10" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice">
+      <path fill="#3B2B25" d="M0 470 L140 420 L230 432 L330 384 L420 396 L540 320 L600 342 L680 280 L740 312 L800 254 L870 306 L930 288 L1010 346 L1100 334 L1200 380 L1330 364 L1460 404 L1600 396 V560 H0Z"/>
+      <path fill="#B7AA9A" opacity=".55" d="M640 300 L680 280 L712 298 L740 312 L770 280 L800 254 L828 283 L870 306 L846 308 L822 292 L800 299 L778 289 L756 320 L728 310 L704 315 L682 300 L660 312Z"/>
+    </svg>
+    <svg class="nl nl--near" data-speed="20" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice">
+      <path fill="#23302A" d="M0 500 C180 450 330 466 470 490 C640 520 760 452 930 455 C1100 458 1240 508 1400 490 C1490 482 1560 466 1600 462 V560 H0Z"/>
+      <path fill="#17100C" d="M0 540 C260 506 520 514 800 538 C1080 562 1340 512 1600 528 V560 H0Z"/>
+    </svg>
+  </div>
+
+  <div class="foot__body">
+    <div class="wrap foot__top">
+      <div class="foot__cta">
+        <p class="foot__eyebrow"><span>(✦)</span> Fin del recorrido</p>
+        <h2 class="foot__t">Gracias por pasar a <em>tomar un café</em>.</h2>
+        <a class="dl" href="assets/Proyecto_ADOO_Typica_Cafe_Parte_1_v2.pdf" download data-cursor="PDF">
+          <span class="dl__ico" aria-hidden="true"><svg class="ico"><use href="#i-download"/></svg></span>
+          <span class="dl__txt"><strong>Descargar el informe</strong><small>PDF · Marco teórico, análisis estructurado y orientado a objetos</small></span>
+          <span class="dl__go" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <nav class="foot__cols" aria-label="Pie de página">
+        <div>
+          <p class="foot__h"><span>(01)</span> Recorrido</p>
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#marco-teorico">Marco teórico</a></li>
+            <li><a href="#analisis-estructurado">Análisis estructurado</a></li>
+            <li><a href="#orientado-objetos">Orientado a objetos</a></li>
+            <li><a href="#cronograma">Cronograma</a></li>
+            <li><a href="#video">Video</a></li>
+            <li><a href="#contactos">Contactos</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="foot__h"><span>(02)</span> Proyecto</p>
+          <ul class="foot__plain">
+            <li>Análisis y Diseño de Sistemas</li>
+            <li>Carrera de Informática</li>
+            <li>Gestión 2026</li>
+            <li><a href="https://github.com/AlanJAquinoC/PROYECTO_INF_241_TYPICA" target="_blank" rel="noopener">Repositorio en GitHub <span aria-hidden="true">↗</span></a></li>
+          </ul>
+          <p class="foot__umsa"><img src="assets/images/logo_umsa.webp" alt="" width="28" height="56" loading="lazy"><span>Universidad Mayor<br>de San Andrés</span></p>
+        </div>
+        <div>
+          <p class="foot__h"><span>(03)</span> Equipo</p>
+          <ul class="foot__plain">
+            <li>Bryan Apaza</li>
+            <li>Alan Aquino</li>
+            <li>Carlos Calcina</li>
+            <li>Fabiola Cordero</li>
+            <li>Ivan Cuentas</li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="wrap foot__meta">
+      <p><span class="foot__dot" aria-hidden="true"></span> La Paz, Bolivia · <time class="foot__clock" data-clock>--:--</time></p>
+      <p>16°30′ S · 68°08′ O · 3 640 m s. n. m.</p>
+      <button class="totop" type="button">Volver arriba <span aria-hidden="true">↑</span></button>
+    </div>
+
+    <p class="foot__word" aria-hidden="true"><span>T</span><span>Y</span><span>P</span><span>I</span><span>C</span><span>A</span></p>
+  </div>
+</footer>
+
 </body>
 </html>

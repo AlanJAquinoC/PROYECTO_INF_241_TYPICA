@@ -1,0 +1,151 @@
+<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+  <diagram id="typica-uml-comunicacion" name="UML Comunicacion">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1340" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="titulo" value="DIAGRAMA DE COMUNICACIÓN" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="8" width="500" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="subt" value="Escenario: Registrar comanda y derivar a estaciones (hasta despachar y descontar insumos)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=12;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="36" width="700" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="mes" value="Mesero" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="45" y="345" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="com" value=":Comanda" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="350" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="prod" value=":Producto" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="110" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="det" value=":DetalleComanda" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="350" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="bar" value="Barista" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="345" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="est" value=":EstacionProduccion" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="640" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="coc" value="Cocinero" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="930" y="635" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="inv" value=":Inventario" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="960" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="enc" value="Encargado de almacén" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="165" y="955" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ing" value=":IngredienteReceta" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="1200" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="exi" value=":ExistenciaInsumo" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="960" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="mov" value=":MovimientoInsumo" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=4;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="1200" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l_mes_com" value="1: registrarComanda(mesa, ítems) →&lt;br&gt;4: despacharPedido() →" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="mes" target="com">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_mes_com_b" value="1.7 [no disponible]: notificarRechazo(motivo) ←&lt;br&gt;3.1.1: notificarPedidoListo() ←" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=11;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="l_mes_com">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="0" y="22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_self" value="1.1: validarComanda() ↻" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;exitX=0;exitY=0.1;exitDx=0;exitDy=0;entryX=0.1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="com" target="com">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="370" y="355" />
+              <mxPoint x="370" y="310" />
+              <mxPoint x="417" y="310" />
+            </Array>
+            <mxPoint x="-76" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_prod" value="1.2: verificarDisponibilidad(ítems) ↗" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="com" target="prod">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-29.0007" y="-55.5846" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_det" value="1.3 *[para cada ítem]:&lt;br&gt;crearDetalle(producto, cantidad) →" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="com" target="det">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_det_b" value="2.1: verificarComandaCompleta() ←&lt;br&gt;3.1: verificarComandaCompleta() ←" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=11;fontColor=#000000;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="l_com_det">
+          <mxGeometry x="0" relative="1" as="geometry">
+            <mxPoint x="0" y="22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_det_prod" value="1.4 *[para cada ítem]: obtenerEstacion() ↑" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="det" target="prod">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="129.9" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_det_est" value="1.5 *[para cada ítem]: asignarDetalle(detalle) ↘" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="det" target="est">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-57.3493" y="77.1249" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_est" value="1.6 [comanda válida]: generarTickets(comanda) →" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;edgeStyle=orthogonalEdgeStyle;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="com" target="est">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="527.5" y="820" />
+              <mxPoint x="1335" y="820" />
+            </Array>
+            <mxPoint x="0" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_est_bar" value="1.6.1: enviarTicketBarra() ↑" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="est" target="bar">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="88.6" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_est_coc" value="1.6.2: enviarTicketCocina() ←" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="est" target="coc">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-0" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_bar_det" value="2: actualizarEstado(&quot;listo&quot;) ←" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="bar" target="det">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-0" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_coc_det" value="3: actualizarEstado(&quot;listo&quot;) ↑" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="coc" target="det">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-94.5" y="-0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_com_inv" value="4.1: descontarInsumos(comanda) ↓" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;exitX=0.3529;exitY=1;exitDx=0;exitDy=0;entryX=0.1765;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="com" target="inv">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-100.508" y="4.943" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_inv_ing" value="4.1.1: obtenerReceta(producto) ↓" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="inv" target="ing">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100.4" y="-0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_inv_exi" value="4.1.2: descontar(cantidad) →" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="inv" target="exi">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_inv_mov" value="4.1.3: registrarMovimiento(&quot;salida&quot;, cantidad) ↘" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="inv" target="mov">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-39.5368" y="70.8368" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_inv_enc" value="4.1.4 [cantidadDisponible&lt;br&gt;&amp;lt; stockMinimo]:&lt;br&gt;emitirAlertaStockBajo(insumo) ←" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=11;" edge="1" parent="1" source="inv" target="enc">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-30" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,35 +1,24 @@
-# Typica Café — Sitio Web del Proyecto ADOO 2026
+# Typica Café · Sitio del proyecto (UMSA, Análisis y Diseño de Sistemas, 2026)
 
-Sitio web interactivo desarrollado para la presentación y defensa del proyecto **«Análisis y Diseño de un Sistema de Gestión de Comandas, Estaciones de Producción y Control de Insumos para la Operativa de Typica Café en la ciudad de La Paz»** (Carrera de Informática, UMSA).
+Sitio estático (GitHub Pages, sin build). Una sola página con vistas por hash.
 
----
+## Vistas y rutas
+`#inicio` · `#marco-teorico[/introduccion|antecedentes|problema|arbol|formulacion|objetivos|alcance|metodologia|planificacion]` ·
+`#analisis-estructurado[/simulador|proposito|contexto|acontecimientos|dfd[/nivel-0|proceso-1..4]]` ·
+`#orientado-objetos[/casos-de-uso|clases|secuencia|comunicacion]` · `#cronograma` · `#video` · `#contactos`
 
-## 👥 Integrantes del Equipo
+## Estructura
+- `index.html`: contenido y marcado de todas las vistas.
+- `assets/css/site.css`: hoja única (base + diseño «De la altura a la taza»); versionar con `?v=N` en `index.html`.
+- `assets/js/main.js`: router (store de Alpine), visor de diagramas, revelados GSAP, video.
+- `assets/js/flow.js`: simulador de comanda y explorador DFD (SVG + GSAP).
+- `assets/js/tooltips.js`: tooltips con Floating UI (módulo).
+- `assets/diagramas/`: exportes de draw.io (solo se embeben). Los diagramas 7, 8 y 9 (casos de uso, secuencia, comunicación) los aporta otro archivo del equipo.
+- `assets/video/`: poner `tutorial.mp4` (ver README.txt ahí).
+- `assets/Proyecto_ADOO_Typica_Cafe_Parte_1_v2.pdf` / `.docx`: informe.
 
-* **Apaza Pacheco Bryan Orlando**
-* **Aquino Condori Alan Josué**
-* **Calcina Zanca Carlos Daniel**
-* **Cordero Mollostaca Fabiola Shirley**
-* **Ivan Cuentas Mamani**
-
----
-
-## 📁 Estructura Interna
-
-* `index.html`: Estructura semántica completa con secciones de Introducción, Antecedentes, Problema, Árbol Causal, Objetivos, Delimitación, Metodología, DFD interactivo, Modelos UML, Diagrama de Gantt y Equipo.
-* `assets/Proyecto_ADOO_Typica_Cafe_Parte_1_v2.pdf`: Informe oficial del proyecto listo para descarga directa.
-* `assets/css/style.css`: Estilos de diseño, paleta tipográfica y esquemas de respuesta para móviles y tablets.
-* `assets/js/main.js`: Lógica de tabs para los diagramas DFD, animaciones de barras en el Gantt y scroll suave.
-* `assets/diagramas/`: Archivos exportados de draw.io listos para renderizado SVG embebido interactivo.
-* `assets/images/`: Logotipos de la UMSA, Carrera de Informática y Typica Café, junto a fotografías patrimoniales de las sucursales.
-
----
-
-## 🌐 Cómo Abrir
-
-Puedes abrir `index.html` en cualquier navegador web moderno (Google Chrome, Firefox, Safari o Microsoft Edge).  
-Para pruebas locales con servidor HTTP:
+## Local
 ```bash
 python3 -m http.server 8080
 ```
-Luego visita: `http://localhost:8080`
+Abrir `http://localhost:8080`.
