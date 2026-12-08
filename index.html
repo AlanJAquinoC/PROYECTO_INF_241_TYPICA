@@ -134,9 +134,7 @@
               <div>
                 <p class="menu-h">Modelo ambiental</p>
                 <ul class="menu-list">
-                  <li><a href="#analisis-estructurado/proposito">Declaración de propósitos</a></li>
                   <li><a href="#analisis-estructurado/contexto">Diagrama de contexto</a></li>
-                  <li><a href="#analisis-estructurado/acontecimientos">Lista de acontecimientos</a></li>
                 </ul>
               </div>
               <div>
@@ -160,10 +158,7 @@
           <div class="menu-panel" id="menu-oo">
             <p class="menu-panel__intro">El paradigma orientado a objetos se basa en UML (Lenguaje Unificado de Modelado) y en este proyecto considera estos diagramas:</p>
             <ul class="menu-list">
-              <li><a href="#orientado-objetos/casos-de-uso">Diagrama de casos de uso</a></li>
               <li><a href="#orientado-objetos/clases">Diagrama de clases</a></li>
-              <li><a href="#orientado-objetos/secuencia">Diagrama de secuencia</a></li>
-              <li><a href="#orientado-objetos/comunicacion">Diagrama de comunicación</a></li>
             </ul>
           </div>
         </li>
@@ -611,9 +606,7 @@
 
   <nav class="subtabs wrap" aria-label="Secciones del análisis estructurado">
     <a href="#analisis-estructurado" :class="{ 'is-active': $store.nav.overview }" :aria-current="$store.nav.overview ? 'page' : null">Resumen y simulador</a>
-    <a href="#analisis-estructurado/proposito" :class="{ 'is-active': $store.nav.top === 'proposito' }" :aria-current="$store.nav.top === 'proposito' ? 'page' : null">Declaración de propósitos</a>
     <a href="#analisis-estructurado/contexto" :class="{ 'is-active': $store.nav.top === 'contexto' }" :aria-current="$store.nav.top === 'contexto' ? 'page' : null">Diagrama de contexto</a>
-    <a href="#analisis-estructurado/acontecimientos" :class="{ 'is-active': $store.nav.top === 'acontecimientos' }" :aria-current="$store.nav.top === 'acontecimientos' ? 'page' : null">Lista de acontecimientos</a>
     <a href="#analisis-estructurado/dfd" :class="{ 'is-active': $store.nav.top === 'dfd' }" :aria-current="$store.nav.top === 'dfd' ? 'page' : null">Flujo de datos por niveles</a>
   </nav>
 
@@ -659,24 +652,12 @@
         <div class="models__grid">
           <div class="models__col" data-reveal>
             <p class="eyebrow">Modelo ambiental</p>
-            <p class="muted small">Mira el sistema desde afuera: para qué existe, con quién se comunica y qué hechos lo ponen en marcha.</p>
-            <a class="mcard" href="#analisis-estructurado/proposito" data-tip="Un párrafo que dice para qué existe el sistema y qué problema resuelve.">
-              <span class="mcard__num">1</span>
-              <span><span class="mcard__title">Declaración de propósitos</span>
-              <span class="mcard__text">Para qué existe el sistema, en un párrafo.</span>
-              <span class="tip-inline">Un párrafo que dice para qué existe el sistema y qué problema resuelve.</span></span>
-            </a>
+            <p class="muted small">Mira el sistema desde afuera: con quién se comunica y qué datos entran y salen.</p>
             <a class="mcard" href="#analisis-estructurado/contexto" data-tip="El sistema se dibuja como una sola caja y se muestra quién le manda datos y quién los recibe.">
-              <span class="mcard__num">2</span>
+              <span class="mcard__num">1</span>
               <span><span class="mcard__title">Diagrama de contexto</span>
               <span class="mcard__text">El sistema como una sola pieza y quién se comunica con él.</span>
               <span class="tip-inline">El sistema se dibuja como una sola caja y se muestra quién le manda datos y quién los recibe.</span></span>
-            </a>
-            <a class="mcard" href="#analisis-estructurado/acontecimientos" data-tip="Una tabla con los hechos del mundo real que obligan al sistema a reaccionar, por ejemplo: llega un pedido.">
-              <span class="mcard__num">3</span>
-              <span><span class="mcard__title">Lista de acontecimientos</span>
-              <span class="mcard__text">Qué hechos del día a día obligan al sistema a responder.</span>
-              <span class="tip-inline">Una tabla con los hechos del mundo real que obligan al sistema a reaccionar, por ejemplo: llega un pedido.</span></span>
             </a>
           </div>
 
@@ -684,7 +665,7 @@
             <p class="eyebrow">Modelo de comportamiento</p>
             <p class="muted small">Abre el sistema y muestra qué hace por dentro, nivel por nivel.</p>
             <a class="mcard mcard--big" href="#analisis-estructurado/dfd" data-tip="Parte del diagrama de contexto y lo abre en 4 procesos; cada proceso se abre otra vez en sus pasos.">
-              <span class="mcard__num">4</span>
+              <span class="mcard__num">2</span>
               <span><span class="mcard__title"><span class="term" tabindex="0" data-tip="DFD significa Diagrama de Flujo de Datos: un dibujo que muestra por dónde viaja la información dentro de un sistema.">Diagramas de flujo de datos</span> por niveles</span>
               <span class="mcard__text">Del contexto a los 4 procesos, y de cada proceso a sus pasos. Con zoom, como en un mapa.</span>
               <span class="tip-inline">Parte del diagrama de contexto y lo abre en 4 procesos; cada proceso se abre otra vez en sus pasos.</span></span>
@@ -701,73 +682,14 @@
       </section>
     </div>
 
-    <!-- ---- Declaración de propósitos ---- -->
-    <section class="ae__sub" x-show="$store.nav.top === 'proposito'" x-cloak aria-labelledby="h-proposito">
-      <p class="eyebrow">Modelo ambiental · 1 de 3</p>
-      <h2 class="h2" id="h-proposito" tabindex="-1" data-focus-sub="proposito">Declaración de propósitos</h2>
-      <blockquote class="purpose" data-reveal>
-        <p>«El sistema tiene como objetivo registrar, validar y derivar las comandas tomadas en mesa hacia las estaciones de producción (barra y cocina), informar el estado de preparación de cada pedido y controlar el consumo de insumos en almacén, generando alertas de stock bajo, órdenes de compra y reportes para la gerencia de Typica Café.»</p>
-      </blockquote>
-      <p class="purpose__plain" data-reveal><strong>En palabras simples:</strong> el sistema anota los pedidos de las mesas, los manda solo a la barra o a la cocina, dice cómo va cada uno y lleva la cuenta de los insumos que se gastan, para avisar cuándo falta algo y qué comprar.</p>
-      <ul class="verbs" data-reveal>
-        <li><strong>Registrar</strong><span>las comandas de cada mesa</span></li>
-        <li><strong>Derivar</strong><span>cada ítem a la barra o a la cocina</span></li>
-        <li><strong>Informar</strong><span>el estado del pedido</span></li>
-        <li><strong>Controlar</strong><span>insumos, alertas y reportes</span></li>
-      </ul>
-      <p class="next"><a class="btn btn--line" href="#analisis-estructurado/contexto">Siguiente: diagrama de contexto <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </section>
-
     <!-- ---- Diagrama de contexto ---- -->
     <section class="ae__sub" x-show="$store.nav.top === 'contexto'" x-cloak aria-labelledby="h-contexto">
-      <p class="eyebrow">Modelo ambiental · 2 de 3</p>
+      <p class="eyebrow">Modelo ambiental</p>
       <h2 class="h2" id="h-contexto" tabindex="-1" data-focus-sub="contexto">Diagrama de contexto</h2>
       <p class="muted">El sistema aparece como una sola pieza, en el centro. Alrededor están las personas y organizaciones que le envían datos o los reciben, y cada flecha lleva el nombre del dato.</p>
       <div class="viewer-host" data-viewer data-diagram="contexto">
         <a class="btn btn--line" href="assets/diagramas/1_Modelo_ambiental.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
       </div>
-      <p class="next"><a class="btn btn--line" href="#analisis-estructurado/acontecimientos">Siguiente: lista de acontecimientos <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
-    </section>
-
-    <!-- ---- Lista de acontecimientos ---- -->
-    <section class="ae__sub" x-show="$store.nav.top === 'acontecimientos'" x-cloak aria-labelledby="h-acont">
-      <p class="eyebrow">Modelo ambiental · 3 de 3</p>
-      <h2 class="h2" id="h-acont" tabindex="-1" data-focus-sub="acontecimientos">Lista de acontecimientos</h2>
-      <p class="muted">Un acontecimiento es un hecho del día a día que obliga al sistema a hacer algo. Cada línea dice quién hace qué. Más abajo, el detalle de los datos que entran y salen en cada caso.</p>
-      <ol class="events" data-reveal>
-        <li>El mesero registra la comanda de la mesa (o la modifica / cancela).</li>
-        <li>El sistema envía el ticket de bebidas al barista y el ticket de comida al cocinero.</li>
-        <li>El barista actualiza el estado de preparación de las bebidas.</li>
-        <li>El cocinero actualiza el estado de preparación de la comida.</li>
-        <li>El sistema avisa al mesero que el pedido está listo.</li>
-        <li>El encargado de almacén registra el ingreso de insumos, los ajustes y las mermas.</li>
-        <li>El proveedor entrega los insumos con su nota de entrega.</li>
-        <li>El sistema emite alertas de stock bajo y órdenes de compra al proveedor.</li>
-        <li>El gerente solicita reportes de consumo e inventario.</li>
-      </ol>
-      <details class="detail">
-        <summary>Detalle de flujos</summary>
-      <div class="tablewrap" tabindex="0" role="region" aria-label="Lista de acontecimientos, desplazable en horizontal">
-        <table class="dtable">
-          <caption class="sr-only">Lista de acontecimientos del sistema, derivada del diagrama de contexto</caption>
-          <thead>
-            <tr><th scope="col">Entidad externa</th><th scope="col">Acontecimiento</th><th scope="col">Flujo de entrada</th><th scope="col">Respuesta del sistema</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Mesero</th><td>Registra un pedido de una mesa</td><td><code>DATOS DE LA COMANDA</code></td><td><code>CONFIRMACIÓN DE COMANDA</code></td></tr>
-            <tr><th scope="row">Barista</th><td>Llega un pedido que incluye bebidas</td><td class="dim">Ninguno (sale de la comanda registrada)</td><td><code>TICKET DE BEBIDAS</code></td></tr>
-            <tr><th scope="row">Barista</th><td>Avanza la preparación de las bebidas</td><td><code>ESTADO DE PREPARACIÓN DE BEBIDAS</code></td><td class="dim">Actualiza el estado de la comanda</td></tr>
-            <tr><th scope="row">Cocinero</th><td>Llega un pedido que incluye comida o repostería</td><td class="dim">Ninguno (sale de la comanda registrada)</td><td><code>TICKET DE COMIDA</code></td></tr>
-            <tr><th scope="row">Cocinero</th><td>Avanza la preparación de la comida</td><td><code>ESTADO DE PREPARACIÓN DE COMIDA</code></td><td class="dim">Actualiza el estado de la comanda</td></tr>
-            <tr><th scope="row">Mesero</th><td>Todo el pedido queda preparado</td><td class="dim">Estados de bebidas y comida completos</td><td><code>AVISO DE PEDIDO LISTO</code></td></tr>
-            <tr><th scope="row">Encargado de almacén</th><td>Entran insumos, o se registran mermas o ajustes</td><td><code>INGRESO DE INSUMOS / AJUSTES Y MERMAS</code></td><td><code>ALERTAS DE STOCK BAJO</code> cuando corresponde</td></tr>
-            <tr><th scope="row">Proveedor</th><td>Entrega insumos en el local</td><td><code>NOTA DE ENTREGA</code></td><td class="dim">Registra el ingreso de insumos</td></tr>
-            <tr><th scope="row">Proveedor</th><td>Hay que reponer insumos</td><td class="dim">Ninguno (sale del control de stock)</td><td><code>ORDEN DE COMPRA</code></td></tr>
-            <tr><th scope="row">Gerente</th><td>Pide información de consumo e inventario</td><td><code>SOLICITUD DE REPORTES</code></td><td><code>REPORTE DE CONSUMO E INVENTARIO</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-      </details>
       <p class="next"><a class="btn btn--line" href="#analisis-estructurado/dfd">Siguiente: abrir el sistema por dentro <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </section>
 
@@ -807,38 +729,17 @@
 
   <div class="wrap oo">
     <div class="oo__cards" x-show="$store.nav.top === ''" x-cloak>
-      <a class="ocard" href="#orientado-objetos/casos-de-uso" data-tip="Muestra qué puede hacer cada persona con el sistema: el mesero registra pedidos, el barista actualiza estados." data-reveal>
-        <span class="ocard__status">Ver diagrama</span>
-        <span class="ocard__title">Diagrama de casos de uso</span>
-        <span class="ocard__text">Qué puede hacer cada persona con el sistema.</span>
-        <span class="tip-inline">Muestra qué puede hacer cada persona con el sistema: el mesero registra pedidos, el barista actualiza estados.</span>
-      </a>
       <a class="ocard" href="#orientado-objetos/clases" data-tip="Muestra las piezas del sistema (Comanda, Producto, Insumo…), qué datos guarda cada una y cómo se relacionan." data-reveal>
         <span class="ocard__status">Ver diagrama</span>
         <span class="ocard__title">Diagrama de clases</span>
         <span class="ocard__text">Las piezas del sistema y cómo se relacionan.</span>
         <span class="tip-inline">Muestra las piezas del sistema (Comanda, Producto, Insumo…), qué datos guarda cada una y cómo se relacionan.</span>
       </a>
-      <a class="ocard" href="#orientado-objetos/secuencia" data-tip="Muestra, de arriba hacia abajo, qué mensaje le manda cada parte a la otra durante un proceso, en orden." data-reveal>
-        <span class="ocard__status">Ver diagrama</span>
-        <span class="ocard__title">Diagrama de secuencia</span>
-        <span class="ocard__text">Qué mensajes se mandan, en qué orden.</span>
-        <span class="tip-inline">Muestra, de arriba hacia abajo, qué mensaje le manda cada parte a la otra durante un proceso, en orden.</span>
-      </a>
-      <a class="ocard" href="#orientado-objetos/comunicacion" data-tip="Parecido al de secuencia, pero se fija en quién habla con quién y no en el orden del tiempo." data-reveal>
-        <span class="ocard__status">Ver diagrama</span>
-        <span class="ocard__title">Diagrama de comunicación</span>
-        <span class="ocard__text">Quién habla con quién.</span>
-        <span class="tip-inline">Parecido al de secuencia, pero se fija en quién habla con quién y no en el orden del tiempo.</span>
-      </a>
     </div>
 
     <nav class="subtabs" aria-label="Diagramas orientados a objetos" x-show="$store.nav.top !== ''" x-cloak>
       <a href="#orientado-objetos">Todos los diagramas</a>
-      <a href="#orientado-objetos/casos-de-uso" :class="{ 'is-active': $store.nav.top === 'casos-de-uso' }" :aria-current="$store.nav.top === 'casos-de-uso' ? 'page' : null">Casos de uso</a>
       <a href="#orientado-objetos/clases" :class="{ 'is-active': $store.nav.top === 'clases' }" :aria-current="$store.nav.top === 'clases' ? 'page' : null">Clases</a>
-      <a href="#orientado-objetos/secuencia" :class="{ 'is-active': $store.nav.top === 'secuencia' }" :aria-current="$store.nav.top === 'secuencia' ? 'page' : null">Secuencia</a>
-      <a href="#orientado-objetos/comunicacion" :class="{ 'is-active': $store.nav.top === 'comunicacion' }" :aria-current="$store.nav.top === 'comunicacion' ? 'page' : null">Comunicación</a>
     </nav>
 
     <section class="oo__sub" x-show="$store.nav.top === 'clases'" x-cloak aria-labelledby="h-clases">
@@ -846,30 +747,6 @@
       <p class="muted">Cada caja es una <strong>clase</strong>: un tipo de cosa que el sistema necesita recordar (una comanda, un producto, un insumo). Dentro de la caja están sus datos. Las líneas dicen cómo se relacionan, y los números dicen cuántas hay de cada lado.</p>
       <div class="viewer-host" data-viewer data-diagram="clases">
         <a class="btn btn--line" href="assets/diagramas/diagrama_UML.html" target="_blank" rel="noopener">Abrir el diagrama de clases en una pestaña nueva</a>
-      </div>
-    </section>
-
-    <section class="oo__sub" x-show="$store.nav.top === 'casos-de-uso'" x-cloak aria-labelledby="h-cu">
-      <h2 class="h2" id="h-cu" tabindex="-1" data-focus-sub="casos-de-uso">Diagrama de casos de uso</h2>
-      <p class="muted">Muestra qué puede hacer cada persona con el sistema. Cada figura humana es un <strong>actor</strong> y cada óvalo es algo que el sistema le permite hacer.</p>
-      <div class="viewer-host" data-viewer data-diagram="casos">
-        <a class="btn btn--line" href="assets/diagramas/7_UML_Casos_de_uso.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
-      </div>
-    </section>
-
-    <section class="oo__sub" x-show="$store.nav.top === 'secuencia'" x-cloak aria-labelledby="h-sec">
-      <h2 class="h2" id="h-sec" tabindex="-1" data-focus-sub="secuencia">Diagrama de secuencia</h2>
-      <p class="muted">Cuenta una historia de arriba hacia abajo: quién le manda qué mensaje a quién, en qué orden, desde que el mesero envía la comanda.</p>
-      <div class="viewer-host" data-viewer data-diagram="secuencia">
-        <a class="btn btn--line" href="assets/diagramas/8_UML_Secuencia.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
-      </div>
-    </section>
-
-    <section class="oo__sub" x-show="$store.nav.top === 'comunicacion'" x-cloak aria-labelledby="h-com">
-      <h2 class="h2" id="h-com" tabindex="-1" data-focus-sub="comunicacion">Diagrama de comunicación</h2>
-      <p class="muted">Muestra los mismos objetos del diagrama de secuencia, pero se fija en quién se conecta con quién. Los números indican el orden de los mensajes.</p>
-      <div class="viewer-host" data-viewer data-diagram="comunicacion">
-        <a class="btn btn--line" href="assets/diagramas/9_UML_Comunicacion.drawio.html" target="_blank" rel="noopener">Abrir el diagrama en una pestaña nueva</a>
       </div>
     </section>
 
@@ -955,14 +832,14 @@
      ===================================================================== -->
 <section class="view" id="view-video" data-view-id="video" x-show="$store.nav.view === 'video'" x-cloak>
   <header class="view__head wrap">
-    <p class="eyebrow">Tutorial</p>
-    <h1 class="h1" tabindex="-1" data-focus>Video: cómo se hace un diagrama</h1>
-    <p class="lead">Un video corto que muestra, con el mouse a la vista, cómo dibujar un diagrama (por ejemplo el de casos de uso o el de contexto) con <strong>draw.io</strong>, una herramienta gratuita que funciona en el navegador. Los diagramas de esta página se hicieron así.</p>
+    <p class="eyebrow">Video del proyecto</p>
+    <h1 class="h1" tabindex="-1" data-focus>Video: cómo hicimos los diagramas</h1>
+    <p class="lead">En este video explicamos, con <strong>draw.io</strong> de fondo, cómo construimos los diagramas del proyecto: el modelo ambiental, el diagrama de flujo de datos de nivel 0 y los diagramas de nivel 1 de cada proceso.</p>
   </header>
 
   <div class="wrap vid">
     <div class="player" id="player" data-reveal>
-      <video id="tutorial" controls preload="none" poster="assets/images/typica_3.webp" width="1280" height="720" src="assets/video/tutorial.mp4">
+      <video id="tutorial" controls preload="metadata" poster="assets/images/typica_3.webp" width="1920" height="1006" src="assets/video/video_final.mp4">
         Tu navegador no puede reproducir este video.
       </video>
       <!-- Estado vacío: se muestra solo si assets/video/tutorial.mp4 no existe o falla al cargar -->

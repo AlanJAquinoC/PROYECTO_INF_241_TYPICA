@@ -4,7 +4,7 @@
    - Menú: cierre limpio tras elegir un enlace
    - Visor reutilizable de diagramas (iframe diferido, pantalla completa, leyenda, resumen)
    - Revelados con GSAP + ScrollTrigger, entrada del hero, barras del cronograma
-   - Video: estado "en preparación" si tutorial.mp4 no existe
+   - Video: estado "en preparación" si video_final.mp4 no existe
    ========================================================================== */
 
 (function () {
@@ -46,12 +46,11 @@
       'metodologia': 'Método, medios e instrumentos', 'planificacion': 'Planificación de actividades'
     },
     'analisis-estructurado': {
-      'simulador': 'Simulador de flujo', 'proposito': 'Declaración de propósitos', 'contexto': 'Diagrama de contexto',
-      'acontecimientos': 'Lista de acontecimientos', 'dfd': 'Diagramas de flujo de datos por niveles'
+      'simulador': 'Simulador de flujo', 'contexto': 'Diagrama de contexto',
+      'dfd': 'Diagramas de flujo de datos por niveles'
     },
     'orientado-objetos': {
-      'casos-de-uso': 'Diagrama de casos de uso', 'clases': 'Diagrama de clases',
-      'secuencia': 'Diagrama de secuencia', 'comunicacion': 'Diagrama de comunicación'
+      'clases': 'Diagrama de clases'
     }
   };
 
